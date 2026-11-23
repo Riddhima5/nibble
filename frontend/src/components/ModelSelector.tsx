@@ -36,7 +36,7 @@ export function ModelSelector({ value, onChange, disabled, recommended = null }:
                 />
                 <span className="font-semibold">{m.label}</span>
                 {m.key === badgeFor && (
-                  <span className="ml-auto rounded-full bg-saffron-200 px-2 py-0.5 text-xs font-medium text-saffron-950">
+                  <span className="ml-auto whitespace-nowrap rounded-full bg-saffron-200 px-2 py-0.5 text-xs font-medium text-saffron-950">
                     {recommended ? "Best mIoU" : "Default"}
                   </span>
                 )}
