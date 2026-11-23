@@ -8,10 +8,13 @@ import { UploadDropzone } from "../components/UploadDropzone";
 import { useImageFile } from "../hooks/useImageFile";
 import { toView } from "../lib/analysis";
 import { capitalize, fmtInt } from "../lib/format";
+import { isUncertain, summarize } from "../lib/uncertainty";
+import { CoverageNote, UncertainTag } from "../components/results";
 import { MODEL_LABELS, type AnalysisView, type ModelsResponse } from "../types/api";
 
 function CompareCard({ view }: { view: AnalysisView }) {
   const { result } = view;
+  const summary = summarize(result.items);
   return (
     <article className="card flex flex-col gap-3" aria-labelledby={`cmp-${result.model}`}>
       <h3 id={`cmp-${result.model}`} className="text-lg font-semibold">
@@ -28,8 +31,11 @@ function CompareCard({ view }: { view: AnalysisView }) {
         <div className="rounded-2xl bg-saffron-50 p-3 dark:bg-saffron-950/40">
           <dt className="muted text-xs">Total</dt>
           <dd className="text-2xl font-bold tabular-nums" data-testid="compare-total">
-            {fmtInt(result.total_kcal)} <span className="text-sm font-medium">kcal</span>
+            {fmtInt(summary.total)} <span className="text-sm font-medium">kcal</span>
           </dd>
+          {summary.uncertain.length > 0 && (
+            <dd className="muted text-xs">{summary.uncertain.length} uncertain not counted</dd>
+          )}
         </div>
         <div className="rounded-2xl bg-stone-100 p-3 dark:bg-stone-800">
           <dt className="muted text-xs">Inference</dt>
@@ -43,20 +49,30 @@ function CompareCard({ view }: { view: AnalysisView }) {
           className="flex flex-wrap gap-1.5"
           aria-label={`Foods found by ${MODEL_LABELS[result.model]}`}
         >
-          {result.items.map((it) => (
-            <li
-              key={it.class_id}
-              className="flex items-center gap-1.5 rounded-full border border-stone-200 px-2.5 py-1 text-sm dark:border-stone-700"
-            >
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: it.color }}
-              />
-              {capitalize(it.name)}
-              <span className="muted tabular-nums">{fmtInt(it.est_kcal)}</span>
-            </li>
-          ))}
+          {result.items.map((it) => {
+            const unsure = isUncertain(it);
+            return (
+              <li
+                key={it.class_id}
+                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm ${
+                  unsure
+                    ? "border-dashed border-stone-300 text-stone-500 dark:border-stone-600 dark:text-stone-400"
+                    : "border-stone-200 dark:border-stone-700"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 w-2.5 rounded-full ${unsure ? "opacity-40" : ""}`}
+                  style={{ backgroundColor: it.color }}
+                />
+                {capitalize(it.name)}
+                <span className={`muted tabular-nums ${unsure ? "line-through" : ""}`}>
+                  {fmtInt(it.est_kcal)}
+                </span>
+                {unsure && <UncertainTag />}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="muted text-sm">Hmm, no food spotted.</p>
@@ -155,6 +171,7 @@ export function ComparePage() {
               <CompareCard key={v.result.model} view={v} />
             ))}
           </div>
+          <CoverageNote />
         </section>
       )}
 

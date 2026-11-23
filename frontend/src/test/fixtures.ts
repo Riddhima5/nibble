@@ -36,8 +36,20 @@ export function mockPrediction(overrides: Partial<PredictResponse> = {}): Predic
         est_kcal: 69,
         confidence: 0.64,
       },
+      {
+        class_id: 24,
+        name: "egg",
+        color: "#fee440",
+        category: "egg",
+        pixel_fraction: 0.07,
+        area_cm2: 25.3,
+        est_grams: 31,
+        kcal_per_100g: 155,
+        est_kcal: 48,
+        confidence: 0.21, // below 30 %: "uncertain", not counted by default
+      },
     ],
-    total_kcal: 303,
+    total_kcal: 351, // server total includes every item
     plate_detected: true,
     px_per_cm: 20,
     scale_method: "plate",

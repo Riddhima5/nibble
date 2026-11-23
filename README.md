@@ -22,7 +22,7 @@ University**.
 ## Features
 
 - 📸 Drag and drop, file picker, or **phone camera** capture
-- 🧠 Three models: U-Net, Attention U-Net and DeepLabV3+ (DeepLabV3+ is the default)
+- 🧠 Three models: U-Net, Attention U-Net and DeepLabV3+ (the default is whichever has the best test mIoU)
 - 🎨 Mask overlay with an opacity slider. Hover a food to highlight it on the photo
 - 🔥 Per-item area, grams, kcal and confidence, a big total and a calorie donut
 - 🔍 "How we estimated this": every assumption is listed
@@ -259,6 +259,13 @@ assumptions.
 
 ### Limitations
 
+- **Limited Indian food coverage.** FoodSeg103 covers mostly Western and East Asian dishes, so
+  Indian dishes (curries, dal, roti, biryani…) are often mislabelled. The UI says so under
+  every result.
+- **Short training (10–15 epochs at 256px).** The models were trained on a free Kaggle/Colab
+  GPU in under an hour each (test mIoU 6–21 %), far below published FoodSeg103 results.
+  Items with confidence below 30 % are shown as "uncertain" and left out of the total by
+  default (a toggle includes them).
 - One 2D photo has no depth, so thickness is a per-food guess. Heaped, stacked or hidden food
   is under- or over-counted.
 - Oil, ghee, butter, sugar and dressings are largely invisible but calorie-dense.

@@ -23,6 +23,10 @@ export interface FoodItem {
   kcal_per_100g: number;
   est_kcal: number;
   confidence: number;
+  /** "serving" = fixed serving for drinks/soups instead of area x depth */
+  portion_basis?: "area" | "serving";
+  /** true if the portion was limited by a per-item or per-photo cap */
+  capped?: boolean;
 }
 
 export interface PredictResponse {
@@ -74,6 +78,8 @@ export interface ModelInfo {
 export interface ModelsResponse {
   models: ModelInfo[];
   metrics_source: string | null;
+  /** trained model with the highest test mIoU (the UI default) */
+  recommended_model?: ModelKey;
 }
 
 /** What the UI needs to show a result again (also what History stores). */

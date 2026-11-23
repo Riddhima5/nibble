@@ -164,3 +164,31 @@ def test_warmup_can_be_disabled(tmp_path):
 def test_unknown_class_keeps_a_cap():
     food = get_food_db().get(250)
     assert isinstance(food, FoodClass) and food.max_grams == get_food_db().get(103).max_grams
+
+
+def _info(key, miou, demo=False):
+    from app.schemas import ModelInfo, ModelMetrics
+
+    return ModelInfo(
+        key=key,
+        name=key,
+        description="",
+        params=1,
+        input_size=256,
+        demo_mode=demo,
+        metrics=ModelMetrics(miou=miou),
+    )
+
+
+def test_recommended_model_is_best_trained_miou():
+    from app.api.models import recommended_model
+
+    models = [_info("unet", 0.06), _info("attention_unet", 0.11), _info("deeplabv3plus", 0.21)]
+    assert recommended_model(models) == "deeplabv3plus"
+    models = [_info("unet", 0.5), _info("attention_unet", 0.11), _info("deeplabv3plus", 0.9, True)]
+    assert recommended_model(models) == "unet"  # demo-mode models never win
+    assert recommended_model([_info("unet", None)]) == "deeplabv3plus"
+
+
+def test_models_endpoint_exposes_recommended_model(client):
+    assert client.get("/api/models").json()["recommended_model"] == "deeplabv3plus"

@@ -4,9 +4,12 @@ interface Props {
   value: ModelKey;
   onChange: (key: ModelKey) => void;
   disabled?: boolean;
+  /** Trained model with the best test mIoU (from /api/models), if known. */
+  recommended?: ModelKey | null;
 }
 
-export function ModelSelector({ value, onChange, disabled }: Props) {
+export function ModelSelector({ value, onChange, disabled, recommended = null }: Props) {
+  const badgeFor = recommended ?? "deeplabv3plus";
   return (
     <fieldset disabled={disabled}>
       <legend className="mb-2 text-sm font-semibold">Model</legend>
@@ -32,9 +35,9 @@ export function ModelSelector({ value, onChange, disabled }: Props) {
                   className="accent-saffron-700"
                 />
                 <span className="font-semibold">{m.label}</span>
-                {m.key === "deeplabv3plus" && (
+                {m.key === badgeFor && (
                   <span className="ml-auto rounded-full bg-saffron-200 px-2 py-0.5 text-xs font-medium text-saffron-950">
-                    Default
+                    {recommended ? "Best mIoU" : "Default"}
                   </span>
                 )}
               </span>

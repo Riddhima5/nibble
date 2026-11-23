@@ -251,6 +251,15 @@ export function AboutPage() {
       <Section title="Limitations">
         <ul className="list-disc space-y-2 pl-5">
           <li>
+            <strong>Limited Indian food coverage.</strong> FoodSeg103 covers mostly Western and East
+            Asian dishes, so curries, dals, rotis and other Indian dishes are often mislabelled.
+          </li>
+          <li>
+            <strong>Short training (10–15 epochs at 256px).</strong> The models were trained quickly
+            on a free GPU, so their accuracy is well below published FoodSeg103 results. Items the
+            model is less than 30% sure about are marked "uncertain" and left out of the total.
+          </li>
+          <li>
             A single 2D photo can't see depth. Thickness is a per-food guess, so heaped or stacked
             food is under-counted.
           </li>

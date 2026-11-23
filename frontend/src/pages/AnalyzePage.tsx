@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { friendlyError, predict } from "../api/client";
+import { friendlyError, getModels, predict } from "../api/client";
 import { LogoMark } from "../components/Logo";
 import { ModelSelector } from "../components/ModelSelector";
 import { ResultsView } from "../components/ResultsView";
@@ -15,6 +15,8 @@ import type { AnalysisView, ModelKey } from "../types/api";
 export function AnalyzePage() {
   const { file, previewUrl, setFile } = useImageFile();
   const [model, setModel] = useState<ModelKey>("deeplabv3plus");
+  const [recommended, setRecommended] = useState<ModelKey | null>(null);
+  const userPickedModel = useRef(false);
   const [plateCm, setPlateCm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +42,20 @@ export function AnalyzePage() {
   const missingEntry = Boolean(entryId) && !reopened && !view;
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Default to the trained model with the best test mIoU, unless the user already chose one.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getModels(ctrl.signal)
+      .then((res) => {
+        const best = res.recommended_model;
+        if (!best) return;
+        setRecommended(best);
+        if (!userPickedModel.current) setModel(best);
+      })
+      .catch(() => undefined); // keep the built-in default if the server can't be reached
+    return () => ctrl.abort();
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -107,7 +123,15 @@ export function AnalyzePage() {
           disabled={loading}
         />
 
-        <ModelSelector value={model} onChange={setModel} disabled={loading} />
+        <ModelSelector
+          value={model}
+          onChange={(key) => {
+            userPickedModel.current = true;
+            setModel(key);
+          }}
+          disabled={loading}
+          recommended={recommended}
+        />
 
         <details className="rounded-2xl border border-stone-200 px-4 py-3 dark:border-stone-700">
           <summary className="cursor-pointer text-sm font-semibold">Advanced</summary>

@@ -1,6 +1,7 @@
 import type { HistoryEntry } from "../hooks/useHistory";
 import type { AnalysisView, PredictResponse } from "../types/api";
 import { base64Png, downscale } from "./image";
+import { summarize } from "./uncertainty";
 
 export function toView(response: PredictResponse, imageSrc: string): AnalysisView {
   // The overlay PNG is not kept: the UI recomposes it from photo + mask on a canvas.
@@ -31,7 +32,7 @@ export async function toHistoryEntry(view: AnalysisView): Promise<HistoryEntry> 
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     createdAt: new Date().toISOString(),
     model: view.result.model,
-    totalKcal: view.result.total_kcal,
+    totalKcal: summarize(view.result.items).total, // same default as the results view
     thumb,
     imageSrc,
     maskSrc,

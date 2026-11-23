@@ -35,5 +35,18 @@ def list_models(registry: ModelRegistry = Depends(get_registry)) -> ModelsRespon
             )
         )
     return ModelsResponse(
-        models=models, metrics_source="weights/metrics.json" if registry.metrics else None
+        models=models,
+        metrics_source="weights/metrics*.json" if registry.metrics else None,
+        recommended_model=recommended_model(models),
     )
+
+
+DEFAULT_MODEL = "deeplabv3plus"
+
+
+def recommended_model(models: list[ModelInfo]) -> str:
+    """The trained (non-demo) model with the highest test mIoU; DeepLabV3+ if none has one."""
+    scored = [m for m in models if not m.demo_mode and m.metrics.miou is not None]
+    if not scored:
+        return DEFAULT_MODEL
+    return max(scored, key=lambda m: m.metrics.miou).key

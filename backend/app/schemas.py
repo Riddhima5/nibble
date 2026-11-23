@@ -77,6 +77,10 @@ class ModelInfo(BaseModel):
 class ModelsResponse(BaseModel):
     models: list[ModelInfo]
     metrics_source: str | None
+    recommended_model: ModelKey = Field(
+        default="deeplabv3plus",
+        description="Trained model with the highest test mIoU; the UI uses it as the default",
+    )
 
 
 class HistoryEntry(BaseModel):

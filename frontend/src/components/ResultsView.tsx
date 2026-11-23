@@ -1,8 +1,9 @@
 import { lazy, Suspense, useId, useState } from "react";
+import { summarize } from "../lib/uncertainty";
 import { MODEL_LABELS, type AnalysisView } from "../types/api";
 import { DemoBanner } from "./DemoBanner";
 import { MaskCanvas } from "./MaskCanvas";
-import { Assumptions, ItemsTable, Legend, TotalCard } from "./results";
+import { Assumptions, CoverageNote, ItemsTable, Legend, TotalCard } from "./results";
 
 // Recharts is heavy; load it only once there is something to chart.
 const CalorieDonut = lazy(() => import("./CalorieDonut"));
@@ -25,9 +26,11 @@ export function ResultsView({ view }: { view: AnalysisView }) {
   const { result, imageSrc, maskSrc } = view;
   const [opacity, setOpacity] = useState(0.55);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const [includeUncertain, setIncludeUncertain] = useState(false);
   const sliderId = useId();
   const items = result.items;
   const itemNames = items.map((i) => i.name).join(", ");
+  const summary = summarize(items, includeUncertain);
 
   return (
     <section aria-labelledby="results-title" className="space-y-5">
@@ -96,13 +99,19 @@ export function ResultsView({ view }: { view: AnalysisView }) {
       ) : (
         <>
           <div className="grid gap-5 md:grid-cols-[1fr_1.2fr]">
-            <TotalCard total={result.total_kcal} count={items.length} />
+            <TotalCard
+              total={summary.total}
+              count={summary.counted.length}
+              uncertainCount={summary.uncertain.length}
+              includeUncertain={includeUncertain}
+              onIncludeUncertainChange={setIncludeUncertain}
+            />
             <div className="card flex flex-col items-center justify-center">
               <h3 className="mb-2 self-start font-semibold">Calorie breakdown</h3>
               <Suspense fallback={<div className="h-[220px] w-[220px]" aria-hidden="true" />}>
                 <CalorieDonut
-                  items={items}
-                  total={result.total_kcal}
+                  items={summary.counted}
+                  total={summary.total}
                   highlight={highlight}
                   onHighlight={setHighlight}
                 />
@@ -111,11 +120,17 @@ export function ResultsView({ view }: { view: AnalysisView }) {
           </div>
           <div className="card">
             <h3 className="mb-3 font-semibold">Item by item</h3>
-            <ItemsTable items={items} highlight={highlight} onHighlight={setHighlight} />
+            <ItemsTable
+              items={items}
+              includeUncertain={includeUncertain}
+              highlight={highlight}
+              onHighlight={setHighlight}
+            />
           </div>
         </>
       )}
 
+      <CoverageNote />
       <Assumptions items={result.assumptions} />
     </section>
   );
