@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useTheme } from "../hooks/useTheme";
 import { ServerNotice } from "./DemoBanner";
 import { Logo } from "./Logo";
+import { Spinner } from "./Spinner";
 
 const NAV = [
   { to: "/", label: "Analyze", icon: "🍽️" },
@@ -62,7 +64,19 @@ export function Layout() {
         <div className="mb-6 empty:hidden">
           <ServerNotice />
         </div>
-        <Outlet />
+        <Suspense
+          fallback={
+            <div
+              className="flex justify-center py-20 text-saffron-700 dark:text-saffron-300"
+              role="status"
+            >
+              <Spinner className="h-8 w-8" />
+              <span className="sr-only">Loading…</span>
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
       <footer className="hidden border-t border-stone-200 py-6 text-center text-sm sm:block dark:border-stone-800">

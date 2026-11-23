@@ -1,8 +1,11 @@
-import { useId, useState } from "react";
+import { lazy, Suspense, useId, useState } from "react";
 import { MODEL_LABELS, type AnalysisView } from "../types/api";
 import { DemoBanner } from "./DemoBanner";
 import { MaskCanvas } from "./MaskCanvas";
-import { Assumptions, CalorieDonut, ItemsTable, Legend, TotalCard } from "./results";
+import { Assumptions, ItemsTable, Legend, TotalCard } from "./results";
+
+// Recharts is heavy; load it only once there is something to chart.
+const CalorieDonut = lazy(() => import("./CalorieDonut"));
 
 export function NoFoodFound() {
   return (
@@ -96,12 +99,14 @@ export function ResultsView({ view }: { view: AnalysisView }) {
             <TotalCard total={result.total_kcal} count={items.length} />
             <div className="card flex flex-col items-center justify-center">
               <h3 className="mb-2 self-start font-semibold">Calorie breakdown</h3>
-              <CalorieDonut
-                items={items}
-                total={result.total_kcal}
-                highlight={highlight}
-                onHighlight={setHighlight}
-              />
+              <Suspense fallback={<div className="h-[220px] w-[220px]" aria-hidden="true" />}>
+                <CalorieDonut
+                  items={items}
+                  total={result.total_kcal}
+                  highlight={highlight}
+                  onHighlight={setHighlight}
+                />
+              </Suspense>
             </div>
           </div>
           <div className="card">
