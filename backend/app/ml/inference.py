@@ -149,6 +149,7 @@ def analyze_image(
     min_class_fraction: float,
     overlay_alpha: float,
     plate: PlateDetection | None = None,
+    max_total_kcal: float | None = None,
 ) -> dict:
     rgb = image.rgb
     h, w = rgb.shape[:2]
@@ -166,13 +167,23 @@ def analyze_image(
             labels[labels == cid] = 0
 
     scale = compute_scale(w, plate, plate_diameter_cm, fallback_image_width_cm)
-    items = []
+    estimates = []
     class_ids, counts = np.unique(labels, return_counts=True)
     for cid, n in zip(class_ids.tolist(), counts.tolist(), strict=True):
         if cid == 0:
             continue
         food = db.get(cid)
-        est = estimate_item(n, scale.px_per_cm, food)
+        estimates.append((cid, n, food, estimate_item(n, scale.px_per_cm, food)))
+
+    # Whole-photo sanity cap: a total above max_total_kcal almost always means the scale was
+    # over-estimated, so every portion is scaled down by the same factor.
+    raw_total = sum(est.est_kcal for *_, est in estimates)
+    total_factor = 1.0
+    if max_total_kcal and raw_total > max_total_kcal:
+        total_factor = max_total_kcal / raw_total
+
+    items = []
+    for cid, n, food, est in estimates:
         items.append(
             {
                 "class_id": cid,
@@ -181,10 +192,17 @@ def analyze_image(
                 "category": food.category,
                 "pixel_fraction": round(n / total_px, 4),
                 "area_cm2": round(est.area_cm2, 1),
-                "est_grams": int(round(est.est_grams)),
+                "est_grams": int(round(est.est_grams * total_factor)),
                 "kcal_per_100g": food.kcal_per_100g,
-                "est_kcal": int(round(est.est_kcal)),
+                # floor when scaling so the rounded items never add up to more than the cap
+                "est_kcal": (
+                    int(est.est_kcal * total_factor)
+                    if total_factor < 1
+                    else int(round(est.est_kcal))
+                ),
                 "confidence": round(float(conf[labels == cid].mean()), 3),
+                "portion_basis": est.basis,
+                "capped": est.capped or total_factor < 1,
             }
         )
     items.sort(key=lambda it: it["est_kcal"], reverse=True)
@@ -193,6 +211,26 @@ def analyze_image(
     overlay = render_overlay(rgb, mask_rgba, overlay_alpha)
 
     assumptions = [scale.assumption, *base_assumptions()]
+    servings = [(food, est) for _, _, food, est in estimates if est.basis == "serving"]
+    if servings:
+        listed = ", ".join(f"{food.name} ({food.serving_g:g} ml)" for food, _ in servings)
+        assumptions.append(
+            f"Drinks and soups are counted as one typical serving instead of from their "
+            f"visible area: {listed}."
+        )
+    capped = [(food, est) for _, _, food, est in estimates if est.capped]
+    if capped:
+        listed = ", ".join(f"{food.name} (max {food.max_grams:g} g)" for food, _ in capped)
+        assumptions.append(
+            f"Some portions looked implausibly large and were capped at a typical maximum: "
+            f"{listed}."
+        )
+    if total_factor < 1:
+        assumptions.append(
+            f"The raw estimate was {raw_total:,.0f} kcal, above the {max_total_kcal:,.0f} kcal "
+            f"limit for one photo, so all portions were scaled down by "
+            f"{(1 - total_factor) * 100:.0f}% (the size scale was probably over-estimated)."
+        )
     if image.resized:
         assumptions.append(
             f"The photo was downscaled from {image.original_size[0]}x{image.original_size[1]} "

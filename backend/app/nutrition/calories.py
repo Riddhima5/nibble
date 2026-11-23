@@ -14,7 +14,8 @@ returned as plain text so the UI can show it under "How we estimated this".
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -34,6 +35,8 @@ class FoodClass:
     density_g_per_cm3: float
     color: str
     aliases: tuple[str, ...]
+    serving_g: float | None = None  # fixed portion for liquids (glass / bowl)
+    max_grams: float = math.inf  # cap for one detected item
 
     @property
     def rgb(self) -> tuple[int, int, int]:
@@ -58,16 +61,7 @@ class FoodDB:
             return self.classes[class_id]
         # Unknown ids (e.g. a model trained with extra classes) fall back to "other".
         fallback = self.classes[max(self.classes)]
-        return FoodClass(
-            id=class_id,
-            name=f"class {class_id}",
-            category=fallback.category,
-            kcal_per_100g=fallback.kcal_per_100g,
-            avg_thickness_cm=fallback.avg_thickness_cm,
-            density_g_per_cm3=fallback.density_g_per_cm3,
-            color=fallback.color,
-            aliases=(),
-        )
+        return replace(fallback, id=class_id, name=f"class {class_id}", aliases=())
 
     @classmethod
     def load(cls, path: Path = FOOD_DB_PATH) -> FoodDB:
@@ -82,6 +76,8 @@ class FoodDB:
                 density_g_per_cm3=float(c["density_g_per_cm3"]),
                 color=c["color"],
                 aliases=tuple(c.get("aliases", [])),
+                serving_g=float(c["serving_g"]) if c.get("serving_g") else None,
+                max_grams=float(c["max_grams"]) if c.get("max_grams") else math.inf,
             )
             for c in data["classes"]
         ]
@@ -125,8 +121,52 @@ class PlateDetection:
         return m.astype(bool)
 
 
+# A candidate counts as a plate only if it is big, mostly inside the photo and its rim lines up
+# with real edges. Food texture produces edges everywhere, so random circles through a meal
+# score ~0.45-0.65 edge support; a genuine plate rim scores ~0.8-1.0.
+MIN_PLATE_FRACTION = 0.5  # diameter >= 50 % of the photo's shorter side
+MIN_IN_FRAME = 0.75  # >= 75 % of the rim must be inside the photo
+MIN_EDGE_SUPPORT = 0.7  # >= 70 % of the visible rim must sit on an edge
+
+
+def _rim_quality(
+    center: tuple[float, float],
+    axes: tuple[float, float],
+    angle: float,
+    edges: np.ndarray,
+) -> tuple[float, float]:
+    """(fraction of the rim inside the image, fraction of the visible rim on an edge)."""
+    sh, sw = edges.shape
+    t = np.linspace(0, 2 * np.pi, 360, endpoint=False)
+    a, b = axes[0] / 2, axes[1] / 2
+    rad = np.deg2rad(angle)
+    xs = center[0] + a * np.cos(t) * np.cos(rad) - b * np.sin(t) * np.sin(rad)
+    ys = center[1] + a * np.cos(t) * np.sin(rad) + b * np.sin(t) * np.cos(rad)
+    inside = (xs >= 0) & (xs < sw) & (ys >= 0) & (ys < sh)
+    if not inside.any():
+        return 0.0, 0.0
+    support = edges[ys[inside].astype(int), xs[inside].astype(int)].mean()
+    return float(inside.mean()), float(support)
+
+
+def _is_plausible_plate(
+    center: tuple[float, float],
+    axes: tuple[float, float],
+    angle: float,
+    edges: np.ndarray,
+) -> bool:
+    if max(axes) < MIN_PLATE_FRACTION * min(edges.shape):
+        return False  # too small to be the plate (a glass, a bowl, a tomato ...)
+    in_frame, support = _rim_quality(center, axes, angle, edges)
+    return in_frame >= MIN_IN_FRAME and support >= MIN_EDGE_SUPPORT
+
+
 def detect_plate(image_rgb: np.ndarray, work_side: int = 640) -> PlateDetection:
-    """Find the dominant plate. Returns ``found=False`` if nothing convincing is found."""
+    """Find the dominant plate. Returns ``found=False`` if nothing convincing is found.
+
+    Candidates that are too small, mostly outside the photo, or whose rim does not follow real
+    edges are rejected, and the caller falls back to the default image-width scale.
+    """
     h, w = image_rgb.shape[:2]
     scale = work_side / max(h, w) if max(h, w) > work_side else 1.0
     small = cv2.resize(image_rgb, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
@@ -134,7 +174,9 @@ def detect_plate(image_rgb: np.ndarray, work_side: int = 640) -> PlateDetection:
     gray = cv2.medianBlur(gray, 5)
     sh, sw = gray.shape
     min_side = min(sh, sw)
-    min_diameter = 0.35 * min_side  # plates smaller than this are unlikely to be "the" plate
+    min_diameter = MIN_PLATE_FRACTION * min_side
+    edges = cv2.Canny(gray, 50, 150)
+    edge_support_map = cv2.dilate(edges, np.ones((5, 5), np.uint8)) > 0
 
     circles = cv2.HoughCircles(
         gray,
@@ -147,15 +189,19 @@ def detect_plate(image_rgb: np.ndarray, work_side: int = 640) -> PlateDetection:
         maxRadius=int(0.75 * max(sh, sw)),
     )
     if circles is not None and len(circles[0]):
-        # Hough returns the strongest votes first; among the top few prefer the largest.
-        top = sorted(circles[0][:3], key=lambda c: c[2], reverse=True)
-        x, y, r = top[0]
-        d = 2 * r / scale
-        return PlateDetection(True, (x / scale, y / scale), (d, d), 0.0, "hough")
+        valid = [
+            (x, y, r)
+            for x, y, r in circles[0][:5]
+            if _is_plausible_plate((x, y), (2 * r, 2 * r), 0.0, edge_support_map)
+        ]
+        if valid:
+            x, y, r = max(valid, key=lambda c: c[2])
+            d = 2 * r / scale
+            return PlateDetection(True, (x / scale, y / scale), (d, d), 0.0, "hough")
 
-    edges = cv2.Canny(gray, 50, 150)
-    edges = cv2.dilate(edges, np.ones((3, 3), np.uint8))
-    contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    contours, _ = cv2.findContours(
+        cv2.dilate(edges, np.ones((3, 3), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE
+    )
     best: PlateDetection | None = None
     for cnt in contours:
         if len(cnt) < 30:
@@ -169,6 +215,8 @@ def detect_plate(image_rgb: np.ndarray, work_side: int = 640) -> PlateDetection:
         if cv2.contourArea(cnt) < 0.75 * ellipse_area:
             continue
         if not (0 <= cx < sw and 0 <= cy < sh):
+            continue
+        if not _is_plausible_plate((cx, cy), (a1, a2), ang, edge_support_map):
             continue
         if best is None or major / scale > best.diameter_px:
             best = PlateDetection(
@@ -215,16 +263,28 @@ class ItemEstimate:
     area_cm2: float
     est_grams: float
     est_kcal: float
+    basis: str = "area"  # "area" (area x thickness x density) | "serving" (fixed serving)
+    capped: bool = False  # True if est_grams was limited to food.max_grams
 
 
 def estimate_item(pixel_count: int, px_per_cm: float, food: FoodClass) -> ItemEstimate:
-    """Convert a pixel count to area, grams and kcal for one food class."""
+    """Convert a pixel count to area, grams and kcal for one food class.
+
+    Liquids with a ``serving_g`` (drinks, soups) count as one fixed serving, because glasses and
+    bowls are not seen top-down. Every item is capped at ``food.max_grams``.
+    """
     if px_per_cm <= 0:
         raise ValueError("px_per_cm must be positive")
     area_cm2 = pixel_count / (px_per_cm**2)
-    grams = area_cm2 * food.avg_thickness_cm * food.density_g_per_cm3
+    if food.serving_g:
+        grams, basis = food.serving_g, "serving"
+    else:
+        grams, basis = area_cm2 * food.avg_thickness_cm * food.density_g_per_cm3, "area"
+    capped = grams > food.max_grams
+    if capped:
+        grams = food.max_grams
     kcal = grams * food.kcal_per_100g / 100.0
-    return ItemEstimate(area_cm2=area_cm2, est_grams=grams, est_kcal=kcal)
+    return ItemEstimate(area_cm2, grams, kcal, basis, capped)
 
 
 def base_assumptions() -> list[str]:
@@ -232,6 +292,7 @@ def base_assumptions() -> list[str]:
         "The photo is assumed to be taken roughly from above (top-down).",
         "Weight = visible area x typical thickness x typical density for each food type "
         "(see food_db.json); hidden or stacked food is not counted.",
+        "Each item is limited to a typical maximum portion for its food type.",
         "Calories per 100 g are approximate USDA-style averages for a typical cooked or "
         "ready-to-eat form; oil, butter, sugar and dressings vary a lot.",
     ]

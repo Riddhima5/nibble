@@ -171,6 +171,8 @@ Backend settings come from environment variables (or `backend/.env`):
 | `NIBBLE_MIN_CLASS_FRACTION` | `0.005` | Drop classes under 0.5 % of pixels |
 | `NIBBLE_DEFAULT_PLATE_DIAMETER_CM` | `26` | Assumed plate size |
 | `NIBBLE_FALLBACK_IMAGE_WIDTH_CM` | `35` | Assumed photo width when no plate is found |
+| `NIBBLE_MAX_TOTAL_KCAL` | `2000` | Per-photo calorie cap (`0` disables) |
+| `NIBBLE_WARMUP` | `true` | Run one dummy inference per model at startup |
 | `NIBBLE_CORS_ORIGINS` | `http://localhost:5173,…` | Comma-separated allowed origins |
 
 Frontend: `VITE_API_URL` (default `http://localhost:8000`) is the API base URL, set at build
@@ -220,7 +222,9 @@ Class ids follow FoodSeg103's `category_id.txt` (0 = background, 66 = rice, 87 =
 ## How calories are estimated
 
 1. **Scale:** OpenCV looks for the plate (Hough circle, then the largest well-fitting
-   ellipse). Pixels per cm = plate diameter in pixels ÷ plate diameter (26 cm by default,
+   ellipse). A candidate must be at least half the photo's shorter side, mostly inside the
+   frame, and have a rim that follows real edges. Otherwise it is rejected (glasses, bowls and
+   random arcs through food). Pixels per cm = plate diameter in pixels ÷ plate diameter (26 cm by default,
    changeable under *Advanced*). If no plate is found, the photo is assumed to span **35 cm**.
 2. **Area:** class pixels ÷ (pixels per cm)² = cm².
 3. **Weight:** area × typical **thickness** × typical **density** for that food
@@ -239,7 +243,13 @@ Class ids follow FoodSeg103's `category_id.txt` (0 = background, 66 = rice, 87 =
    | Leafy greens | 1.0 | 0.25 |
 
    Many classes override these (e.g. broccoli 3 cm × 0.35, popcorn 3 cm × 0.05).
-4. **Calories:** grams × kcal per 100 g ÷ 100, using rounded USDA FoodData Central-style
+4. **Liquids:** drinks and soups count as **one typical serving** (250 ml; a glass of wine is
+   150 ml) instead of area × depth, because glasses and bowls are not photographed top-down.
+5. **Caps:** each item is capped at a typical maximum portion for its food type (e.g. rice
+   450 g, meat 400 g, fruit 400 g), and a photo's total is capped at **2,000 kcal**
+   (`NIBBLE_MAX_TOTAL_KCAL`). When a cap applies, all portions are scaled down and the
+   response explains it in `assumptions`.
+6. **Calories:** grams × kcal per 100 g ÷ 100, using rounded USDA FoodData Central-style
    averages for a typical cooked or ready-to-eat form.
 
 All 103 FoodSeg103 classes are covered. Common Indian dishes are listed as aliases of the

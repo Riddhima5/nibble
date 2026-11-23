@@ -41,6 +41,7 @@ def _run(
         fallback_image_width_cm=settings.fallback_image_width_cm,
         min_class_fraction=settings.min_class_fraction,
         overlay_alpha=settings.overlay_alpha,
+        max_total_kcal=settings.max_total_kcal,
         plate=plate,
     )
     entry.record_time(result["inference_ms"])

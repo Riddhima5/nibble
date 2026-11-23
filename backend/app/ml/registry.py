@@ -10,11 +10,13 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 from torch import nn
 
@@ -22,6 +24,7 @@ from app.core.config import Settings
 from app.ml.architectures import MODEL_INFO, MODEL_KEYS, build_model, count_params
 from app.ml.demo_model import DEMO_CONFIGS, DemoSegmenter
 from app.ml.inference import Segmenter, TorchSegmenter
+from app.nutrition.calories import PlateDetection
 
 logger = logging.getLogger("nibble.registry")
 
@@ -152,13 +155,27 @@ class ModelEntry:
     demo_reason: str | None
     segmenter: Segmenter
     metrics: dict[str, Any] = field(default_factory=dict)
+    warmup_ms: float | None = None
     _times: list[float] = field(default_factory=list)
+    _requests: int = 0
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     def record_time(self, ms: float) -> None:
+        """Track inference time. The first request is excluded from the average: it pays
+        one-off costs (memory allocation, kernel selection) that real use doesn't."""
         with self._lock:
+            self._requests += 1
+            if self._requests == 1:
+                return
             self._times.append(ms)
             del self._times[:-50]  # keep a rolling window
+
+    def warm_up(self) -> None:
+        """Run one dummy image through the model so the first real request is fast."""
+        dummy = np.random.default_rng(0).integers(0, 256, (384, 512, 3), dtype=np.uint8)
+        start = time.perf_counter()
+        self.segmenter.predict(dummy, PlateDetection(False))
+        self.warmup_ms = round((time.perf_counter() - start) * 1000, 1)
 
     @property
     def runtime_avg_ms(self) -> float | None:
@@ -174,6 +191,13 @@ class ModelRegistry:
         self.models: dict[str, ModelEntry] = {}
         for key in MODEL_KEYS:
             self.models[key] = self._load(key)
+        if settings.warmup:
+            for entry in self.models.values():
+                try:
+                    entry.warm_up()
+                    logger.info("[%s] warm-up inference: %.0f ms", entry.key, entry.warmup_ms)
+                except Exception as exc:  # noqa: BLE001 - warm-up must never block startup
+                    logger.warning("[%s] warm-up failed: %s", entry.key, exc)
 
     def _read_metrics(self) -> dict[str, Any]:
         """Merge ``metrics_<model>.json`` files (one per training run) and ``metrics.json``.

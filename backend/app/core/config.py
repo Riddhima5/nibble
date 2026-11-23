@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     default_plate_diameter_cm: float = 26.0
     fallback_image_width_cm: float = 35.0
     overlay_alpha: float = 0.5
+    max_total_kcal: float = 2000.0  # per-photo sanity cap (0 disables)
+    warmup: bool = True  # run one dummy inference per model at startup
 
     # Comma-separated list in the env var, e.g. "http://localhost:5173,https://nibble.app".
     cors_origins: str = Field(

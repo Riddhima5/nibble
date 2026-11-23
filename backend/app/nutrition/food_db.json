@@ -8,85 +8,127 @@
     "category_defaults": {
       "background": {
         "avg_thickness_cm": 0.0,
-        "density_g_per_cm3": 0.0
+        "density_g_per_cm3": 0.0,
+        "max_grams": 0,
+        "serving_g": null
       },
       "grain": {
         "avg_thickness_cm": 2.0,
-        "density_g_per_cm3": 0.8
+        "density_g_per_cm3": 0.8,
+        "max_grams": 450,
+        "serving_g": null
       },
       "bread_baked": {
         "avg_thickness_cm": 2.5,
-        "density_g_per_cm3": 0.35
+        "density_g_per_cm3": 0.35,
+        "max_grams": 250,
+        "serving_g": null
       },
       "dessert": {
         "avg_thickness_cm": 3.0,
-        "density_g_per_cm3": 0.65
+        "density_g_per_cm3": 0.65,
+        "max_grams": 250,
+        "serving_g": null
       },
       "snack": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 0.45
+        "density_g_per_cm3": 0.45,
+        "max_grams": 200,
+        "serving_g": null
       },
       "drink": {
         "avg_thickness_cm": 6.0,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 500,
+        "serving_g": 250
       },
       "soup_liquid": {
         "avg_thickness_cm": 4.0,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 500,
+        "serving_g": 250
       },
       "sauce_curry": {
         "avg_thickness_cm": 1.0,
-        "density_g_per_cm3": 1.05
+        "density_g_per_cm3": 1.05,
+        "max_grams": 250,
+        "serving_g": null
       },
       "dairy": {
         "avg_thickness_cm": 1.0,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 150,
+        "serving_g": null
       },
       "nuts_legumes": {
         "avg_thickness_cm": 1.0,
-        "density_g_per_cm3": 0.65
+        "density_g_per_cm3": 0.65,
+        "max_grams": 100,
+        "serving_g": null
       },
       "egg": {
         "avg_thickness_cm": 2.0,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 200,
+        "serving_g": null
       },
       "fruit": {
         "avg_thickness_cm": 2.5,
-        "density_g_per_cm3": 0.85
+        "density_g_per_cm3": 0.85,
+        "max_grams": 400,
+        "serving_g": null
       },
       "meat": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 1.05
+        "density_g_per_cm3": 1.05,
+        "max_grams": 400,
+        "serving_g": null
       },
       "seafood": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 350,
+        "serving_g": null
       },
       "vegetable": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 0.55
+        "density_g_per_cm3": 0.55,
+        "max_grams": 300,
+        "serving_g": null
       },
       "leafy_greens": {
         "avg_thickness_cm": 1.0,
-        "density_g_per_cm3": 0.25
+        "density_g_per_cm3": 0.25,
+        "max_grams": 200,
+        "serving_g": null
       },
       "mushroom": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 0.45
+        "density_g_per_cm3": 0.45,
+        "max_grams": 200,
+        "serving_g": null
       },
       "soy_tofu": {
         "avg_thickness_cm": 2.0,
-        "density_g_per_cm3": 1.0
+        "density_g_per_cm3": 1.0,
+        "max_grams": 300,
+        "serving_g": null
       },
       "mixed_dish": {
         "avg_thickness_cm": 3.0,
-        "density_g_per_cm3": 0.8
+        "density_g_per_cm3": 0.8,
+        "max_grams": 500,
+        "serving_g": null
       },
       "other": {
         "avg_thickness_cm": 1.5,
-        "density_g_per_cm3": 0.8
+        "density_g_per_cm3": 0.8,
+        "max_grams": 300,
+        "serving_g": null
       }
-    }
+    },
+    "serving_g": "If set (drinks, soups), the portion is one fixed serving in grams (~ml) instead of area x thickness x density, because liquids in glasses and bowls are not seen top-down.",
+    "max_grams": "Upper limit for one detected item; larger estimates are capped and the cap is reported in the API assumptions."
   },
   "classes": [
     {
@@ -97,7 +139,9 @@
       "avg_thickness_cm": 0.0,
       "density_g_per_cm3": 0.0,
       "color": "#000000",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 0
     },
     {
       "id": 1,
@@ -107,7 +151,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.9,
       "color": "#441deb",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 2,
@@ -117,7 +163,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.7,
       "color": "#66e358",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 3,
@@ -129,7 +177,9 @@
       "color": "#ffb703",
       "aliases": [
         "aloo fries"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 4,
@@ -139,7 +189,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 1.2,
       "color": "#2ca5dc",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 5,
@@ -151,7 +203,9 @@
       "color": "#ecef4c",
       "aliases": [
         "cookie"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 6,
@@ -161,7 +215,9 @@
       "avg_thickness_cm": 3.0,
       "density_g_per_cm3": 0.05,
       "color": "#8e1db8",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 7,
@@ -173,7 +229,9 @@
       "color": "#1deb77",
       "aliases": [
         "kheer (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 8,
@@ -185,7 +243,9 @@
       "color": "#e36c58",
       "aliases": [
         "kulfi (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 9,
@@ -198,7 +258,9 @@
       "aliases": [
         "paneer (approx.)",
         "butter"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 10,
@@ -208,7 +270,9 @@
       "avg_thickness_cm": 3.0,
       "density_g_per_cm3": 0.45,
       "color": "#79dc2c",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 11,
@@ -218,7 +282,9 @@
       "avg_thickness_cm": 6.0,
       "density_g_per_cm3": 1.0,
       "color": "#ef4cc3",
-      "aliases": []
+      "aliases": [],
+      "serving_g": 150,
+      "max_grams": 500
     },
     {
       "id": 12,
@@ -230,7 +296,9 @@
       "color": "#1db8b4",
       "aliases": [
         "lassi (approx.)"
-      ]
+      ],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 13,
@@ -242,7 +310,9 @@
       "color": "#ebaa1d",
       "aliases": [
         "black coffee; milky coffee is higher"
-      ]
+      ],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 14,
@@ -252,7 +322,9 @@
       "avg_thickness_cm": 6.0,
       "density_g_per_cm3": 1.0,
       "color": "#8f58e3",
-      "aliases": []
+      "aliases": [],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 15,
@@ -262,7 +334,9 @@
       "avg_thickness_cm": 6.0,
       "density_g_per_cm3": 1.0,
       "color": "#11c523",
-      "aliases": []
+      "aliases": [],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 16,
@@ -274,7 +348,9 @@
       "color": "#dc2c4d",
       "aliases": [
         "plain tea; masala chai with milk and sugar is higher"
-      ]
+      ],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 17,
@@ -286,7 +362,9 @@
       "color": "#4c9aef",
       "aliases": [
         "badam"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 18,
@@ -298,7 +376,9 @@
       "color": "#95b81d",
       "aliases": [
         "rajma (cooked)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 19,
@@ -310,7 +390,9 @@
       "color": "#de1deb",
       "aliases": [
         "kaju"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 20,
@@ -320,7 +402,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.6,
       "color": "#58e3b2",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 21,
@@ -332,7 +416,9 @@
       "color": "#c55011",
       "aliases": [
         "soybeans (cooked)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 22,
@@ -344,7 +430,9 @@
       "color": "#372cdc",
       "aliases": [
         "akhrot"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 23,
@@ -356,7 +444,9 @@
       "color": "#72ef4c",
       "aliases": [
         "moongphali"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 24,
@@ -368,7 +458,9 @@
       "color": "#fee440",
       "aliases": [
         "anda (boiled)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 25,
@@ -380,7 +472,9 @@
       "color": "#1dc5eb",
       "aliases": [
         "seb"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 26,
@@ -392,7 +486,9 @@
       "color": "#e3d458",
       "aliases": [
         "khajur"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 150
     },
     {
       "id": 27,
@@ -402,7 +498,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#7d11c5",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 28,
@@ -412,7 +510,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.95,
       "color": "#2cdc63",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 29,
@@ -424,7 +524,9 @@
       "color": "#ef4f4c",
       "aliases": [
         "kela"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 30,
@@ -434,7 +536,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#1d48b8",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 31,
@@ -444,7 +548,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#92eb1d",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 32,
@@ -454,7 +560,9 @@
       "avg_thickness_cm": 1.2,
       "density_g_per_cm3": 0.85,
       "color": "#e358cf",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 33,
@@ -464,7 +572,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.55,
       "color": "#11c5aa",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 34,
@@ -476,7 +586,9 @@
       "color": "#dc8e2c",
       "aliases": [
         "aam"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 35,
@@ -486,7 +598,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.85,
       "color": "#784cef",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 36,
@@ -496,7 +610,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#21b81d",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 37,
@@ -508,7 +624,9 @@
       "color": "#eb1d5e",
       "aliases": [
         "nimbu"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 100
     },
     {
       "id": 38,
@@ -518,7 +636,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#58ade3",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 39,
@@ -530,7 +650,9 @@
       "color": "#b3c511",
       "aliases": [
         "anjeer"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 40,
@@ -540,7 +662,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#ba2cdc",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 41,
@@ -552,7 +676,9 @@
       "color": "#4cefa0",
       "aliases": [
         "angoor"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 42,
@@ -562,7 +688,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#b8401d",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 43,
@@ -572,7 +700,9 @@
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.85,
       "color": "#1d2beb",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 44,
@@ -584,7 +714,9 @@
       "color": "#8ae358",
       "aliases": [
         "santra"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 45,
@@ -596,7 +728,9 @@
       "color": "#c51186",
       "aliases": [
         "tarbooz"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 46,
@@ -606,7 +740,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 1.05,
       "color": "#6a040f",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 47,
@@ -616,7 +752,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 1.05,
       "color": "#efc94c",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 48,
@@ -628,7 +766,9 @@
       "color": "#e76f51",
       "aliases": [
         "chicken tikka / tandoori (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 49,
@@ -638,7 +778,9 @@
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 1.05,
       "color": "#1deb43",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 50,
@@ -650,7 +792,9 @@
       "color": "#bb3e03",
       "aliases": [
         "chicken pakora / fried chicken (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 51,
@@ -662,7 +806,9 @@
       "color": "#1159c5",
       "aliases": [
         "mutton / gosht"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 400
     },
     {
       "id": 52,
@@ -674,7 +820,9 @@
       "color": "#9b2226",
       "aliases": [
         "curry gravy / makhani (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 53,
@@ -684,7 +832,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.7,
       "color": "#ef4ced",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 350
     },
     {
       "id": 54,
@@ -696,7 +846,9 @@
       "color": "#4361ee",
       "aliases": [
         "machli"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 350
     },
     {
       "id": 55,
@@ -706,7 +858,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.8,
       "color": "#eb761d",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 350
     },
     {
       "id": 56,
@@ -718,7 +872,9 @@
       "color": "#ff8fab",
       "aliases": [
         "prawns / jhinga"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 350
     },
     {
       "id": 57,
@@ -730,7 +886,9 @@
       "color": "#219ebc",
       "aliases": [
         "dal / rasam / sambar (approx.)"
-      ]
+      ],
+      "serving_g": 250,
+      "max_grams": 500
     },
     {
       "id": 58,
@@ -742,7 +900,9 @@
       "color": "#8d5524",
       "aliases": [
         "roti / naan / pav (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 59,
@@ -754,7 +914,9 @@
       "color": "#4cc4ef",
       "aliases": [
         "bhutta / makai"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 60,
@@ -766,7 +928,9 @@
       "color": "#b8b31d",
       "aliases": [
         "burger"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 500
     },
     {
       "id": 61,
@@ -776,7 +940,9 @@
       "avg_thickness_cm": 1.2,
       "density_g_per_cm3": 0.6,
       "color": "#e63946",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 500
     },
     {
       "id": 62,
@@ -788,7 +954,9 @@
       "color": "#58e38e",
       "aliases": [
         "steamed bun (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 63,
@@ -800,7 +968,9 @@
       "color": "#c9ada7",
       "aliases": [
         "momos"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 500
     },
     {
       "id": 64,
@@ -810,7 +980,9 @@
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.65,
       "color": "#ffbe0b",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 450
     },
     {
       "id": 65,
@@ -822,7 +994,9 @@
       "color": "#ffd166",
       "aliases": [
         "chowmein / hakka noodles"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 450
     },
     {
       "id": 66,
@@ -834,7 +1008,9 @@
       "color": "#f4a261",
       "aliases": [
         "chawal / steamed rice / pulao (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 450
     },
     {
       "id": 67,
@@ -844,7 +1020,9 @@
       "avg_thickness_cm": 3.0,
       "density_g_per_cm3": 0.7,
       "color": "#1debdc",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 250
     },
     {
       "id": 68,
@@ -854,7 +1032,9 @@
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 1.0,
       "color": "#8ecae6",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 69,
@@ -866,7 +1046,9 @@
       "color": "#4f11c5",
       "aliases": [
         "baingan"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 70,
@@ -878,7 +1060,9 @@
       "color": "#b8a1ff",
       "aliases": [
         "aloo"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 71,
@@ -890,7 +1074,9 @@
       "color": "#ef4c73",
       "aliases": [
         "lehsun"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 50
     },
     {
       "id": 72,
@@ -902,7 +1088,9 @@
       "color": "#1d6fb8",
       "aliases": [
         "gobi"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 73,
@@ -914,7 +1102,9 @@
       "color": "#ff4d6d",
       "aliases": [
         "tamatar"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 74,
@@ -924,7 +1114,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.6,
       "color": "#d458e3",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 75,
@@ -934,7 +1126,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.4,
       "color": "#11c57c",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 76,
@@ -946,7 +1140,9 @@
       "color": "#dc612c",
       "aliases": [
         "hara pyaz"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 77,
@@ -958,7 +1154,9 @@
       "color": "#4e4cef",
       "aliases": [
         "rapeseed greens / sarson ka saag (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 78,
@@ -970,7 +1168,9 @@
       "color": "#49b81d",
       "aliases": [
         "adrak"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 30
     },
     {
       "id": 79,
@@ -982,7 +1182,9 @@
       "color": "#eb1d93",
       "aliases": [
         "bhindi"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 80,
@@ -992,7 +1194,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.25,
       "color": "#80b918",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 81,
@@ -1004,7 +1208,9 @@
       "color": "#c5a911",
       "aliases": [
         "kaddu"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 82,
@@ -1016,7 +1222,9 @@
       "color": "#95d5b2",
       "aliases": [
         "kheera"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 83,
@@ -1028,7 +1236,9 @@
       "color": "#4cef77",
       "aliases": [
         "mooli"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 84,
@@ -1040,7 +1250,9 @@
       "color": "#fb8500",
       "aliases": [
         "gajar"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 85,
@@ -1050,7 +1262,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.55,
       "color": "#1d60eb",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 86,
@@ -1060,7 +1274,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.55,
       "color": "#aee358",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 87,
@@ -1070,7 +1286,9 @@
       "avg_thickness_cm": 3.0,
       "density_g_per_cm3": 0.35,
       "color": "#2a9d8f",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 88,
@@ -1080,7 +1298,9 @@
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.6,
       "color": "#2cdcb9",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 89,
@@ -1092,7 +1312,9 @@
       "color": "#ef9f4c",
       "aliases": [
         "dhaniya / pudina"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 30
     },
     {
       "id": 90,
@@ -1104,7 +1326,9 @@
       "color": "#3f1db8",
       "aliases": [
         "matar (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 91,
@@ -1116,7 +1340,9 @@
       "color": "#2ceb1d",
       "aliases": [
         "patta gobi"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 92,
@@ -1128,7 +1354,9 @@
       "color": "#e3588b",
       "aliases": [
         "moong sprouts"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 93,
@@ -1140,7 +1368,9 @@
       "color": "#b5179e",
       "aliases": [
         "pyaz"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 94,
@@ -1152,7 +1382,9 @@
       "color": "#38b000",
       "aliases": [
         "shimla mirch / mirchi"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 95,
@@ -1162,7 +1394,9 @@
       "avg_thickness_cm": 1.2,
       "density_g_per_cm3": 0.55,
       "color": "#c84cef",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 96,
@@ -1174,7 +1408,9 @@
       "color": "#1db866",
       "aliases": [
         "beans sabzi (approx.)"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     },
     {
       "id": 97,
@@ -1184,7 +1420,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.45,
       "color": "#eb411d",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 98,
@@ -1194,7 +1432,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.45,
       "color": "#5868e3",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 99,
@@ -1204,7 +1444,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.45,
       "color": "#5ac511",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 100,
@@ -1214,7 +1456,9 @@
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.45,
       "color": "#dc2ca7",
-      "aliases": []
+      "aliases": [],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 101,
@@ -1226,7 +1470,9 @@
       "color": "#4ceeef",
       "aliases": [
         "khumb"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 102,
@@ -1238,7 +1484,9 @@
       "color": "#52b788",
       "aliases": [
         "undressed; dressing adds a lot"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 200
     },
     {
       "id": 103,
@@ -1250,7 +1498,9 @@
       "color": "#751deb",
       "aliases": [
         "generic fallback"
-      ]
+      ],
+      "serving_g": null,
+      "max_grams": 300
     }
   ]
 }

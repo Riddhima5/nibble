@@ -18,6 +18,8 @@ class FoodItem(BaseModel):
     kcal_per_100g: float
     est_kcal: int
     confidence: float
+    portion_basis: Literal["area", "serving"] = "area"
+    capped: bool = False
 
 
 class PredictResponse(BaseModel):
