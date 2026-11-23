@@ -126,7 +126,7 @@
       "kcal_per_100g": 312,
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.35,
-      "color": "#c51158",
+      "color": "#ffb703",
       "aliases": [
         "aloo fries"
       ]
@@ -365,7 +365,7 @@
       "kcal_per_100g": 155,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 1.0,
-      "color": "#b81d6e",
+      "color": "#fee440",
       "aliases": [
         "anda (boiled)"
       ]
@@ -605,7 +605,7 @@
       "kcal_per_100g": 271,
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 1.05,
-      "color": "#2cd2dc",
+      "color": "#6a040f",
       "aliases": []
     },
     {
@@ -625,7 +625,7 @@
       "kcal_per_100g": 239,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 1.05,
-      "color": "#671db8",
+      "color": "#e76f51",
       "aliases": [
         "chicken tikka / tandoori (approx.)"
       ]
@@ -647,7 +647,7 @@
       "kcal_per_100g": 300,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.85,
-      "color": "#e35867",
+      "color": "#bb3e03",
       "aliases": [
         "chicken pakora / fried chicken (approx.)"
       ]
@@ -671,7 +671,7 @@
       "kcal_per_100g": 110,
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 1.05,
-      "color": "#a6dc2c",
+      "color": "#9b2226",
       "aliases": [
         "curry gravy / makhani (approx.)"
       ]
@@ -693,7 +693,7 @@
       "kcal_per_100g": 150,
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 1.0,
-      "color": "#1db88d",
+      "color": "#4361ee",
       "aliases": [
         "machli"
       ]
@@ -715,7 +715,7 @@
       "kcal_per_100g": 99,
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 1.0,
-      "color": "#6b58e3",
+      "color": "#ff8fab",
       "aliases": [
         "prawns / jhinga"
       ]
@@ -727,7 +727,7 @@
       "kcal_per_100g": 40,
       "avg_thickness_cm": 4.0,
       "density_g_per_cm3": 1.0,
-      "color": "#2cc511",
+      "color": "#219ebc",
       "aliases": [
         "dal / rasam / sambar (approx.)"
       ]
@@ -739,7 +739,7 @@
       "kcal_per_100g": 265,
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.35,
-      "color": "#dc2c7a",
+      "color": "#8d5524",
       "aliases": [
         "roti / naan / pav (approx.)"
       ]
@@ -775,7 +775,7 @@
       "kcal_per_100g": 266,
       "avg_thickness_cm": 1.2,
       "density_g_per_cm3": 0.6,
-      "color": "#a91deb",
+      "color": "#e63946",
       "aliases": []
     },
     {
@@ -797,7 +797,7 @@
       "kcal_per_100g": 200,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.85,
-      "color": "#c52211",
+      "color": "#c9ada7",
       "aliases": [
         "momos"
       ]
@@ -809,7 +809,7 @@
       "kcal_per_100g": 158,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.65,
-      "color": "#2c4edc",
+      "color": "#ffbe0b",
       "aliases": []
     },
     {
@@ -819,7 +819,7 @@
       "kcal_per_100g": 138,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.65,
-      "color": "#9bef4c",
+      "color": "#ffd166",
       "aliases": [
         "chowmein / hakka noodles"
       ]
@@ -831,7 +831,7 @@
       "kcal_per_100g": 130,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 0.8,
-      "color": "#b81d96",
+      "color": "#f4a261",
       "aliases": [
         "chawal / steamed rice / pulao (approx.)"
       ]
@@ -853,7 +853,7 @@
       "kcal_per_100g": 76,
       "avg_thickness_cm": 2.0,
       "density_g_per_cm3": 1.0,
-      "color": "#e3b158",
+      "color": "#8ecae6",
       "aliases": []
     },
     {
@@ -875,7 +875,7 @@
       "kcal_per_100g": 87,
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.75,
-      "color": "#2cdc36",
+      "color": "#b8a1ff",
       "aliases": [
         "aloo"
       ]
@@ -911,7 +911,7 @@
       "kcal_per_100g": 18,
       "avg_thickness_cm": 1.5,
       "density_g_per_cm3": 0.9,
-      "color": "#c6eb1d",
+      "color": "#ff4d6d",
       "aliases": [
         "tamatar"
       ]
@@ -991,7 +991,7 @@
       "kcal_per_100g": 15,
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.25,
-      "color": "#58d0e3",
+      "color": "#80b918",
       "aliases": []
     },
     {
@@ -1013,7 +1013,7 @@
       "kcal_per_100g": 15,
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.9,
-      "color": "#8d2cdc",
+      "color": "#95d5b2",
       "aliases": [
         "kheera"
       ]
@@ -1037,7 +1037,7 @@
       "kcal_per_100g": 41,
       "avg_thickness_cm": 1.2,
       "density_g_per_cm3": 0.7,
-      "color": "#b81d22",
+      "color": "#fb8500",
       "aliases": [
         "gajar"
       ]
@@ -1069,7 +1069,7 @@
       "kcal_per_100g": 35,
       "avg_thickness_cm": 3.0,
       "density_g_per_cm3": 0.35,
-      "color": "#c511b4",
+      "color": "#2a9d8f",
       "aliases": []
     },
     {
@@ -1137,7 +1137,7 @@
       "kcal_per_100g": 40,
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.7,
-      "color": "#1187c5",
+      "color": "#b5179e",
       "aliases": [
         "pyaz"
       ]
@@ -1149,7 +1149,7 @@
       "kcal_per_100g": 20,
       "avg_thickness_cm": 1.0,
       "density_g_per_cm3": 0.5,
-      "color": "#d3dc2c",
+      "color": "#38b000",
       "aliases": [
         "shimla mirch / mirchi"
       ]
@@ -1235,7 +1235,7 @@
       "kcal_per_100g": 20,
       "avg_thickness_cm": 2.5,
       "density_g_per_cm3": 0.25,
-      "color": "#b88c1d",
+      "color": "#52b788",
       "aliases": [
         "undressed; dressing adds a lot"
       ]
