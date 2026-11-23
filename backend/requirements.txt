@@ -9,4 +9,4 @@ pillow>=10.0
 opencv-python-headless>=4.9
 torch>=2.2
 torchvision>=0.17
-segmentation-models-pytorch>=0.3.3
+segmentation-models-pytorch==0.6.0  # pinned: must match training/train_nibble.ipynb

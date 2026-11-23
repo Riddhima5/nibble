@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     # Model / training configuration. Must match how the checkpoints were trained.
     num_classes: int = 104  # FoodSeg103: 103 foods + background (id 0)
-    input_size: int = 512  # square side the models were trained on
+    input_size: int = 256  # square side the models were trained on (training notebook: 256)
     unet_base_channels: int = 64
     unet_bilinear: bool = False
     attention_unet_encoder: str = "resnet34"

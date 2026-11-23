@@ -79,18 +79,59 @@ def load_checkpoint(path: Path, trust: bool) -> Any:
         return torch.load(path, map_location="cpu", weights_only=False)
 
 
+@dataclass
+class StateDictDiff:
+    missing: list[str]
+    unexpected: list[str]
+    shape_mismatches: list[tuple[str, tuple[int, ...], tuple[int, ...]]]  # key, ckpt, model
+
+    @property
+    def ok(self) -> bool:
+        return not (self.missing or self.unexpected or self.shape_mismatches)
+
+    def describe(self, limit: int = 3) -> str:
+        parts = []
+        if self.shape_mismatches:
+            ex = "; ".join(
+                f"{k}: checkpoint {tuple(a)} vs model {tuple(b)}"
+                for k, a, b in self.shape_mismatches[:limit]
+            )
+            parts.append(f"{len(self.shape_mismatches)} shape mismatches e.g. [{ex}]")
+        if self.missing:
+            parts.append(
+                f"{len(self.missing)} missing keys e.g. [{', '.join(self.missing[:limit])}]"
+            )
+        if self.unexpected:
+            parts.append(
+                f"{len(self.unexpected)} unexpected keys e.g. "
+                f"[{', '.join(self.unexpected[:limit])}]"
+            )
+        return "; ".join(parts) or "matches"
+
+
+def compare_state_dict(model: nn.Module, state: dict[str, torch.Tensor]) -> StateDictDiff:
+    expected = model.state_dict()
+    return StateDictDiff(
+        missing=[k for k in expected if k not in state],
+        unexpected=[k for k in state if k not in expected],
+        shape_mismatches=[
+            (k, tuple(state[k].shape), tuple(v.shape))
+            for k, v in expected.items()
+            if k in state and tuple(state[k].shape) != tuple(v.shape)
+        ],
+    )
+
+
 def load_weights_into(model: nn.Module, path: Path, trust: bool) -> None:
     state = extract_state_dict(load_checkpoint(path, trust))
-    result = model.load_state_dict(state, strict=False)
-    if result.missing_keys or result.unexpected_keys:
-        missing = ", ".join(result.missing_keys[:3])
-        unexpected = ", ".join(result.unexpected_keys[:3])
+    diff = compare_state_dict(model, state)
+    if not diff.ok:
         raise CheckpointError(
-            f"{path.name} does not match the architecture "
-            f"({len(result.missing_keys)} missing keys e.g. [{missing}]; "
-            f"{len(result.unexpected_keys)} unexpected keys e.g. [{unexpected}]). "
-            "Check NIBBLE_NUM_CLASSES and the encoder settings."
+            f"{path.name} does not match the architecture ({diff.describe()}). "
+            "Check NIBBLE_NUM_CLASSES, NIBBLE_UNET_BASE_CHANNELS and the encoder settings, "
+            "or run scripts/verify_weights.py."
         )
+    model.load_state_dict(state, strict=True)
 
 
 def resolve_device(pref: str) -> torch.device:
@@ -135,15 +176,28 @@ class ModelRegistry:
             self.models[key] = self._load(key)
 
     def _read_metrics(self) -> dict[str, Any]:
-        path = self.settings.weights_dir / "metrics.json"
-        if not path.exists():
-            return {}
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            return data if isinstance(data, dict) else {}
-        except (OSError, json.JSONDecodeError) as exc:
-            logger.warning("Could not read %s: %s", path, exc)
-            return {}
+        """Merge ``metrics_<model>.json`` files (one per training run) and ``metrics.json``.
+
+        ``metrics.json`` is read last, so values in it win.
+        """
+        weights_dir = self.settings.weights_dir
+        paths = [
+            p for p in sorted(weights_dir.glob("metrics_*.json")) if not p.stem.endswith("_quick")
+        ] + [weights_dir / "metrics.json"]
+        merged: dict[str, Any] = {}
+        for path in paths:
+            if not path.exists():
+                continue
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                logger.warning("Could not read %s: %s", path, exc)
+                continue
+            if isinstance(data, dict):
+                for key, value in data.items():
+                    if isinstance(value, dict):
+                        merged.setdefault(key, {}).update(value)
+        return merged
 
     def _load(self, key: str) -> ModelEntry:
         s = self.settings
@@ -188,7 +242,7 @@ class ModelRegistry:
             demo_mode=demo_reason is not None,
             demo_reason=demo_reason,
             segmenter=segmenter,
-            metrics=self.metrics.get(key, {}) if isinstance(self.metrics.get(key), dict) else {},
+            metrics=(self.metrics.get(key, {}) if isinstance(self.metrics.get(key), dict) else {}),
         )
 
     def get(self, key: str) -> ModelEntry:

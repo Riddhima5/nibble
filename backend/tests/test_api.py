@@ -23,7 +23,7 @@ def test_models_lists_three_with_params(client):
     assert [m["key"] for m in models] == ["unet", "attention_unet", "deeplabv3plus"]
     for m in models:
         assert m["params"] > 1_000_000
-        assert m["input_size"] == 512
+        assert m["input_size"] == 256
         assert m["metrics"]["miou"] is None  # no metrics.json in the test weights dir
 
 

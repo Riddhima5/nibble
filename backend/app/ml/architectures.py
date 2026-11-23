@@ -222,14 +222,18 @@ def build_model(
     unet_bilinear: bool = False,
     attention_unet_encoder: str = "resnet34",
     deeplab_encoder: str = "resnet34",
+    encoder_weights: str | None = None,
 ) -> nn.Module:
+    """Build a model. ``encoder_weights="imagenet"`` is only used for training (the training
+    notebook); the backend always passes ``None`` because checkpoints contain every weight.
+    Parameter names are identical either way, so trained checkpoints load strictly."""
     if key == "unet":
         return UNet(3, num_classes, base=unet_base_channels, bilinear=unet_bilinear)
     if key == "attention_unet":
-        return AttentionUNet(attention_unet_encoder, None, num_classes)
+        return AttentionUNet(attention_unet_encoder, encoder_weights, num_classes)
     if key == "deeplabv3plus":
         return smp.DeepLabV3Plus(
-            encoder_name=deeplab_encoder, encoder_weights=None, classes=num_classes
+            encoder_name=deeplab_encoder, encoder_weights=encoder_weights, classes=num_classes
         )
     raise KeyError(f"Unknown model '{key}'. Expected one of {', '.join(MODEL_KEYS)}.")
 

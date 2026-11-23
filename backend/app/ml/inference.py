@@ -83,7 +83,7 @@ class TorchSegmenter:
     ) -> tuple[np.ndarray, np.ndarray]:
         h, w = image_rgb.shape[:2]
         resized = cv2.resize(
-            image_rgb, (self.input_size, self.input_size), interpolation=cv2.INTER_LINEAR
+            image_rgb, (self.input_size, self.input_size), interpolation=cv2.INTER_AREA
         )
         x = (resized.astype(np.float32) / 255.0 - IMAGENET_MEAN) / IMAGENET_STD
         tensor = torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0).to(self.device)
