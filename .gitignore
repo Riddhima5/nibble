@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Model weights (large, user-provided)
+backend/weights/*.pth
+backend/weights/*.pt
+backend/weights/*.ckpt
+
+# Node
+node_modules/
+dist/
+coverage/
+*.local
+
+# Env / editors / OS
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
