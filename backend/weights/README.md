@@ -1,5 +1,8 @@
 # Model weights
 
+Train them with [`training/train_nibble.ipynb`](../../training/README.md), then run
+`python scripts/verify_weights.py` from `backend/` to check they load.
+
 Put your trained checkpoints here. `.pth`, `.pt` and `.ckpt` files in this folder are git-ignored.
 
 | File                  | Model                                             |
@@ -38,7 +41,7 @@ different settings, change these env vars (see the main README):
 | Env var                          | Default    | Meaning                                         |
 | -------------------------------- | ---------- | ----------------------------------------------- |
 | `NIBBLE_NUM_CLASSES`             | `104`      | FoodSeg103 = 103 foods + background            |
-| `NIBBLE_INPUT_SIZE`              | `512`      | Square training resolution                      |
+| `NIBBLE_INPUT_SIZE`              | `256`      | Square training resolution                      |
 | `NIBBLE_UNET_BASE_CHANNELS`      | `64`       | Width of the first U-Net block                  |
 | `NIBBLE_UNET_BILINEAR`           | `false`    | Bilinear upsampling instead of transposed conv  |
 | `NIBBLE_ATTENTION_UNET_ENCODER`  | `resnet34` | Any `segmentation_models_pytorch` encoder name  |
@@ -59,7 +62,8 @@ Models expect RGB input normalised with ImageNet mean and std and resized to
 
 ## metrics.json
 
-Copy `metrics.example.json` to `metrics.json` and fill in your test-set numbers. mIoU and
+The training notebook writes `metrics_<model>.json`. Drop those files here and the backend
+merges them (values in `metrics.json` win). Or copy `metrics.example.json` to `metrics.json` and fill in your test-set numbers. mIoU and
 pixel accuracy are fractions (0 to 1). `avg_inference_ms` is optional: the Compare page also
 shows the live average measured by the server.
 

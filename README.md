@@ -113,14 +113,21 @@ PR. It needs no weights and no GPU.
 
 ## Model weights
 
+**Training:** [training/train_nibble.ipynb](training/train_nibble.ipynb) trains each model on
+FoodSeg103 on a free Kaggle or Colab GPU (under ~1 hour per model) and writes exactly these
+files. See [training/README.md](training/README.md) for step-by-step instructions.
+
 Put your trained checkpoints here:
 
 ```
 backend/weights/unet.pth
 backend/weights/attention_unet.pth
 backend/weights/deeplabv3plus.pth
-backend/weights/metrics.json
+backend/weights/metrics.json          # or metrics_<model>.json per training run (merged)
 ```
+
+Then check them before starting the server: `python scripts/verify_weights.py` (from
+`backend/`). It prints `OK` or the exact mismatching keys for each file.
 
 - A missing file → that model runs in **demo mode** (the UI shows a banner).
   `GET /api/health` says why.
@@ -151,7 +158,7 @@ Backend settings come from environment variables (or `backend/.env`):
 | --- | --- | --- |
 | `NIBBLE_WEIGHTS_DIR` | `backend/weights` | Checkpoints and `metrics.json` |
 | `NIBBLE_NUM_CLASSES` | `104` | FoodSeg103 (103 foods + background) |
-| `NIBBLE_INPUT_SIZE` | `512` | Square training resolution |
+| `NIBBLE_INPUT_SIZE` | `256` | Square training resolution (matches the training notebook) |
 | `NIBBLE_UNET_BASE_CHANNELS` | `64` | Width of the first U-Net block |
 | `NIBBLE_UNET_BILINEAR` | `false` | Bilinear upsampling in U-Net |
 | `NIBBLE_ATTENTION_UNET_ENCODER` | `resnet34` | smp encoder for Attention U-Net |
