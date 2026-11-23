@@ -1,0 +1,1256 @@
+{
+  "_meta": {
+    "description": "FoodSeg103 class table for Nibble: names, colours and nutrition used for calorie estimation.",
+    "approximate": true,
+    "disclaimer": "APPROXIMATE VALUES. kcal_per_100g are rounded USDA FoodData Central-style averages for a typical cooked or ready-to-eat form. Thickness and density are rough portion-geometry heuristics, not measurements. Do not use for medical or dietary decisions.",
+    "class_ids": "Ids follow FoodSeg103 category_id.txt (0 = background, 1-103 = foods).",
+    "aliases": "Aliases list common Indian (and other) dishes that would usually be segmented as this class. FoodSeg103 is ingredient-level, so composite Indian dishes map to their dominant ingredient class.",
+    "category_defaults": {
+      "background": {
+        "avg_thickness_cm": 0.0,
+        "density_g_per_cm3": 0.0
+      },
+      "grain": {
+        "avg_thickness_cm": 2.0,
+        "density_g_per_cm3": 0.8
+      },
+      "bread_baked": {
+        "avg_thickness_cm": 2.5,
+        "density_g_per_cm3": 0.35
+      },
+      "dessert": {
+        "avg_thickness_cm": 3.0,
+        "density_g_per_cm3": 0.65
+      },
+      "snack": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 0.45
+      },
+      "drink": {
+        "avg_thickness_cm": 6.0,
+        "density_g_per_cm3": 1.0
+      },
+      "soup_liquid": {
+        "avg_thickness_cm": 4.0,
+        "density_g_per_cm3": 1.0
+      },
+      "sauce_curry": {
+        "avg_thickness_cm": 1.0,
+        "density_g_per_cm3": 1.05
+      },
+      "dairy": {
+        "avg_thickness_cm": 1.0,
+        "density_g_per_cm3": 1.0
+      },
+      "nuts_legumes": {
+        "avg_thickness_cm": 1.0,
+        "density_g_per_cm3": 0.65
+      },
+      "egg": {
+        "avg_thickness_cm": 2.0,
+        "density_g_per_cm3": 1.0
+      },
+      "fruit": {
+        "avg_thickness_cm": 2.5,
+        "density_g_per_cm3": 0.85
+      },
+      "meat": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 1.05
+      },
+      "seafood": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 1.0
+      },
+      "vegetable": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 0.55
+      },
+      "leafy_greens": {
+        "avg_thickness_cm": 1.0,
+        "density_g_per_cm3": 0.25
+      },
+      "mushroom": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 0.45
+      },
+      "soy_tofu": {
+        "avg_thickness_cm": 2.0,
+        "density_g_per_cm3": 1.0
+      },
+      "mixed_dish": {
+        "avg_thickness_cm": 3.0,
+        "density_g_per_cm3": 0.8
+      },
+      "other": {
+        "avg_thickness_cm": 1.5,
+        "density_g_per_cm3": 0.8
+      }
+    }
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "background",
+      "category": "background",
+      "kcal_per_100g": 0,
+      "avg_thickness_cm": 0.0,
+      "density_g_per_cm3": 0.0,
+      "color": "#000000",
+      "aliases": []
+    },
+    {
+      "id": 1,
+      "name": "candy",
+      "category": "snack",
+      "kcal_per_100g": 390,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.9,
+      "color": "#441deb",
+      "aliases": []
+    },
+    {
+      "id": 2,
+      "name": "egg tart",
+      "category": "dessert",
+      "kcal_per_100g": 330,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.7,
+      "color": "#66e358",
+      "aliases": []
+    },
+    {
+      "id": 3,
+      "name": "french fries",
+      "category": "snack",
+      "kcal_per_100g": 312,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.35,
+      "color": "#c51158",
+      "aliases": [
+        "aloo fries"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "chocolate",
+      "category": "snack",
+      "kcal_per_100g": 546,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 1.2,
+      "color": "#2ca5dc",
+      "aliases": []
+    },
+    {
+      "id": 5,
+      "name": "biscuit",
+      "category": "snack",
+      "kcal_per_100g": 480,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.5,
+      "color": "#ecef4c",
+      "aliases": [
+        "cookie"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "popcorn",
+      "category": "snack",
+      "kcal_per_100g": 375,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 0.05,
+      "color": "#8e1db8",
+      "aliases": []
+    },
+    {
+      "id": 7,
+      "name": "pudding",
+      "category": "dessert",
+      "kcal_per_100g": 130,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#1deb77",
+      "aliases": [
+        "kheer (approx.)"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "ice cream",
+      "category": "dessert",
+      "kcal_per_100g": 207,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 0.55,
+      "color": "#e36c58",
+      "aliases": [
+        "kulfi (approx.)"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "cheese butter",
+      "category": "dairy",
+      "kcal_per_100g": 500,
+      "avg_thickness_cm": 0.8,
+      "density_g_per_cm3": 1.0,
+      "color": "#112bc5",
+      "aliases": [
+        "paneer (approx.)",
+        "butter"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "cake",
+      "category": "dessert",
+      "kcal_per_100g": 350,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 0.45,
+      "color": "#79dc2c",
+      "aliases": []
+    },
+    {
+      "id": 11,
+      "name": "wine",
+      "category": "drink",
+      "kcal_per_100g": 83,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#ef4cc3",
+      "aliases": []
+    },
+    {
+      "id": 12,
+      "name": "milkshake",
+      "category": "drink",
+      "kcal_per_100g": 112,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#1db8b4",
+      "aliases": [
+        "lassi (approx.)"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "coffee",
+      "category": "drink",
+      "kcal_per_100g": 2,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#ebaa1d",
+      "aliases": [
+        "black coffee; milky coffee is higher"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "juice",
+      "category": "drink",
+      "kcal_per_100g": 45,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#8f58e3",
+      "aliases": []
+    },
+    {
+      "id": 15,
+      "name": "milk",
+      "category": "drink",
+      "kcal_per_100g": 61,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#11c523",
+      "aliases": []
+    },
+    {
+      "id": 16,
+      "name": "tea",
+      "category": "drink",
+      "kcal_per_100g": 1,
+      "avg_thickness_cm": 6.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#dc2c4d",
+      "aliases": [
+        "plain tea; masala chai with milk and sugar is higher"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "almond",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 579,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.65,
+      "color": "#4c9aef",
+      "aliases": [
+        "badam"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "red beans",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 127,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#95b81d",
+      "aliases": [
+        "rajma (cooked)"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "cashew",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 553,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.65,
+      "color": "#de1deb",
+      "aliases": [
+        "kaju"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "dried cranberries",
+      "category": "fruit",
+      "kcal_per_100g": 308,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.6,
+      "color": "#58e3b2",
+      "aliases": []
+    },
+    {
+      "id": 21,
+      "name": "soy",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 173,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.8,
+      "color": "#c55011",
+      "aliases": [
+        "soybeans (cooked)"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "walnut",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 654,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.5,
+      "color": "#372cdc",
+      "aliases": [
+        "akhrot"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "peanut",
+      "category": "nuts_legumes",
+      "kcal_per_100g": 567,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.65,
+      "color": "#72ef4c",
+      "aliases": [
+        "moongphali"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "egg",
+      "category": "egg",
+      "kcal_per_100g": 155,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#b81d6e",
+      "aliases": [
+        "anda (boiled)"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "apple",
+      "category": "fruit",
+      "kcal_per_100g": 52,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#1dc5eb",
+      "aliases": [
+        "seb"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "date",
+      "category": "fruit",
+      "kcal_per_100g": 282,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.9,
+      "color": "#e3d458",
+      "aliases": [
+        "khajur"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "apricot",
+      "category": "fruit",
+      "kcal_per_100g": 48,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#7d11c5",
+      "aliases": []
+    },
+    {
+      "id": 28,
+      "name": "avocado",
+      "category": "fruit",
+      "kcal_per_100g": 160,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.95,
+      "color": "#2cdc63",
+      "aliases": []
+    },
+    {
+      "id": 29,
+      "name": "banana",
+      "category": "fruit",
+      "kcal_per_100g": 89,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.95,
+      "color": "#ef4f4c",
+      "aliases": [
+        "kela"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "strawberry",
+      "category": "fruit",
+      "kcal_per_100g": 32,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#1d48b8",
+      "aliases": []
+    },
+    {
+      "id": 31,
+      "name": "cherry",
+      "category": "fruit",
+      "kcal_per_100g": 63,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#92eb1d",
+      "aliases": []
+    },
+    {
+      "id": 32,
+      "name": "blueberry",
+      "category": "fruit",
+      "kcal_per_100g": 57,
+      "avg_thickness_cm": 1.2,
+      "density_g_per_cm3": 0.85,
+      "color": "#e358cf",
+      "aliases": []
+    },
+    {
+      "id": 33,
+      "name": "raspberry",
+      "category": "fruit",
+      "kcal_per_100g": 52,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.55,
+      "color": "#11c5aa",
+      "aliases": []
+    },
+    {
+      "id": 34,
+      "name": "mango",
+      "category": "fruit",
+      "kcal_per_100g": 60,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#dc8e2c",
+      "aliases": [
+        "aam"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "olives",
+      "category": "fruit",
+      "kcal_per_100g": 115,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#784cef",
+      "aliases": []
+    },
+    {
+      "id": 36,
+      "name": "peach",
+      "category": "fruit",
+      "kcal_per_100g": 39,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#21b81d",
+      "aliases": []
+    },
+    {
+      "id": 37,
+      "name": "lemon",
+      "category": "fruit",
+      "kcal_per_100g": 29,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.85,
+      "color": "#eb1d5e",
+      "aliases": [
+        "nimbu"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "pear",
+      "category": "fruit",
+      "kcal_per_100g": 57,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#58ade3",
+      "aliases": []
+    },
+    {
+      "id": 39,
+      "name": "fig",
+      "category": "fruit",
+      "kcal_per_100g": 74,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#b3c511",
+      "aliases": [
+        "anjeer"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "pineapple",
+      "category": "fruit",
+      "kcal_per_100g": 50,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#ba2cdc",
+      "aliases": []
+    },
+    {
+      "id": 41,
+      "name": "grape",
+      "category": "fruit",
+      "kcal_per_100g": 69,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#4cefa0",
+      "aliases": [
+        "angoor"
+      ]
+    },
+    {
+      "id": 42,
+      "name": "kiwi",
+      "category": "fruit",
+      "kcal_per_100g": 61,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#b8401d",
+      "aliases": []
+    },
+    {
+      "id": 43,
+      "name": "melon",
+      "category": "fruit",
+      "kcal_per_100g": 34,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#1d2beb",
+      "aliases": []
+    },
+    {
+      "id": 44,
+      "name": "orange",
+      "category": "fruit",
+      "kcal_per_100g": 47,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#8ae358",
+      "aliases": [
+        "santra"
+      ]
+    },
+    {
+      "id": 45,
+      "name": "watermelon",
+      "category": "fruit",
+      "kcal_per_100g": 30,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.85,
+      "color": "#c51186",
+      "aliases": [
+        "tarbooz"
+      ]
+    },
+    {
+      "id": 46,
+      "name": "steak",
+      "category": "meat",
+      "kcal_per_100g": 271,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 1.05,
+      "color": "#2cd2dc",
+      "aliases": []
+    },
+    {
+      "id": 47,
+      "name": "pork",
+      "category": "meat",
+      "kcal_per_100g": 242,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 1.05,
+      "color": "#efc94c",
+      "aliases": []
+    },
+    {
+      "id": 48,
+      "name": "chicken duck",
+      "category": "meat",
+      "kcal_per_100g": 239,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 1.05,
+      "color": "#671db8",
+      "aliases": [
+        "chicken tikka / tandoori (approx.)"
+      ]
+    },
+    {
+      "id": 49,
+      "name": "sausage",
+      "category": "meat",
+      "kcal_per_100g": 301,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 1.05,
+      "color": "#1deb43",
+      "aliases": []
+    },
+    {
+      "id": 50,
+      "name": "fried meat",
+      "category": "meat",
+      "kcal_per_100g": 300,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.85,
+      "color": "#e35867",
+      "aliases": [
+        "chicken pakora / fried chicken (approx.)"
+      ]
+    },
+    {
+      "id": 51,
+      "name": "lamb",
+      "category": "meat",
+      "kcal_per_100g": 294,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 1.05,
+      "color": "#1159c5",
+      "aliases": [
+        "mutton / gosht"
+      ]
+    },
+    {
+      "id": 52,
+      "name": "sauce",
+      "category": "sauce_curry",
+      "kcal_per_100g": 110,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 1.05,
+      "color": "#a6dc2c",
+      "aliases": [
+        "curry gravy / makhani (approx.)"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "crab",
+      "category": "seafood",
+      "kcal_per_100g": 97,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.7,
+      "color": "#ef4ced",
+      "aliases": []
+    },
+    {
+      "id": 54,
+      "name": "fish",
+      "category": "seafood",
+      "kcal_per_100g": 150,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 1.0,
+      "color": "#1db88d",
+      "aliases": [
+        "machli"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "shellfish",
+      "category": "seafood",
+      "kcal_per_100g": 120,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.8,
+      "color": "#eb761d",
+      "aliases": []
+    },
+    {
+      "id": 56,
+      "name": "shrimp",
+      "category": "seafood",
+      "kcal_per_100g": 99,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 1.0,
+      "color": "#6b58e3",
+      "aliases": [
+        "prawns / jhinga"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "soup",
+      "category": "soup_liquid",
+      "kcal_per_100g": 40,
+      "avg_thickness_cm": 4.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#2cc511",
+      "aliases": [
+        "dal / rasam / sambar (approx.)"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "bread",
+      "category": "bread_baked",
+      "kcal_per_100g": 265,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.35,
+      "color": "#dc2c7a",
+      "aliases": [
+        "roti / naan / pav (approx.)"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "corn",
+      "category": "vegetable",
+      "kcal_per_100g": 96,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.7,
+      "color": "#4cc4ef",
+      "aliases": [
+        "bhutta / makai"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "hamburg",
+      "category": "mixed_dish",
+      "kcal_per_100g": 254,
+      "avg_thickness_cm": 5.0,
+      "density_g_per_cm3": 0.55,
+      "color": "#b8b31d",
+      "aliases": [
+        "burger"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "pizza",
+      "category": "mixed_dish",
+      "kcal_per_100g": 266,
+      "avg_thickness_cm": 1.2,
+      "density_g_per_cm3": 0.6,
+      "color": "#a91deb",
+      "aliases": []
+    },
+    {
+      "id": 62,
+      "name": "hanamaki baozi",
+      "category": "bread_baked",
+      "kcal_per_100g": 230,
+      "avg_thickness_cm": 4.0,
+      "density_g_per_cm3": 0.45,
+      "color": "#58e38e",
+      "aliases": [
+        "steamed bun (approx.)"
+      ]
+    },
+    {
+      "id": 63,
+      "name": "wonton dumplings",
+      "category": "mixed_dish",
+      "kcal_per_100g": 200,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.85,
+      "color": "#c52211",
+      "aliases": [
+        "momos"
+      ]
+    },
+    {
+      "id": 64,
+      "name": "pasta",
+      "category": "grain",
+      "kcal_per_100g": 158,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.65,
+      "color": "#2c4edc",
+      "aliases": []
+    },
+    {
+      "id": 65,
+      "name": "noodles",
+      "category": "grain",
+      "kcal_per_100g": 138,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.65,
+      "color": "#9bef4c",
+      "aliases": [
+        "chowmein / hakka noodles"
+      ]
+    },
+    {
+      "id": 66,
+      "name": "rice",
+      "category": "grain",
+      "kcal_per_100g": 130,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.8,
+      "color": "#b81d96",
+      "aliases": [
+        "chawal / steamed rice / pulao (approx.)"
+      ]
+    },
+    {
+      "id": 67,
+      "name": "pie",
+      "category": "dessert",
+      "kcal_per_100g": 260,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 0.7,
+      "color": "#1debdc",
+      "aliases": []
+    },
+    {
+      "id": 68,
+      "name": "tofu",
+      "category": "soy_tofu",
+      "kcal_per_100g": 76,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 1.0,
+      "color": "#e3b158",
+      "aliases": []
+    },
+    {
+      "id": 69,
+      "name": "eggplant",
+      "category": "vegetable",
+      "kcal_per_100g": 35,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.6,
+      "color": "#4f11c5",
+      "aliases": [
+        "baingan"
+      ]
+    },
+    {
+      "id": 70,
+      "name": "potato",
+      "category": "vegetable",
+      "kcal_per_100g": 87,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.75,
+      "color": "#2cdc36",
+      "aliases": [
+        "aloo"
+      ]
+    },
+    {
+      "id": 71,
+      "name": "garlic",
+      "category": "vegetable",
+      "kcal_per_100g": 149,
+      "avg_thickness_cm": 0.8,
+      "density_g_per_cm3": 0.6,
+      "color": "#ef4c73",
+      "aliases": [
+        "lehsun"
+      ]
+    },
+    {
+      "id": 72,
+      "name": "cauliflower",
+      "category": "vegetable",
+      "kcal_per_100g": 25,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#1d6fb8",
+      "aliases": [
+        "gobi"
+      ]
+    },
+    {
+      "id": 73,
+      "name": "tomato",
+      "category": "vegetable",
+      "kcal_per_100g": 18,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.9,
+      "color": "#c6eb1d",
+      "aliases": [
+        "tamatar"
+      ]
+    },
+    {
+      "id": 74,
+      "name": "kelp",
+      "category": "leafy_greens",
+      "kcal_per_100g": 43,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.6,
+      "color": "#d458e3",
+      "aliases": []
+    },
+    {
+      "id": 75,
+      "name": "seaweed",
+      "category": "leafy_greens",
+      "kcal_per_100g": 45,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.4,
+      "color": "#11c57c",
+      "aliases": []
+    },
+    {
+      "id": 76,
+      "name": "spring onion",
+      "category": "leafy_greens",
+      "kcal_per_100g": 32,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.25,
+      "color": "#dc612c",
+      "aliases": [
+        "hara pyaz"
+      ]
+    },
+    {
+      "id": 77,
+      "name": "rape",
+      "category": "leafy_greens",
+      "kcal_per_100g": 22,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.25,
+      "color": "#4e4cef",
+      "aliases": [
+        "rapeseed greens / sarson ka saag (approx.)"
+      ]
+    },
+    {
+      "id": 78,
+      "name": "ginger",
+      "category": "vegetable",
+      "kcal_per_100g": 80,
+      "avg_thickness_cm": 0.8,
+      "density_g_per_cm3": 0.6,
+      "color": "#49b81d",
+      "aliases": [
+        "adrak"
+      ]
+    },
+    {
+      "id": 79,
+      "name": "okra",
+      "category": "vegetable",
+      "kcal_per_100g": 33,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.55,
+      "color": "#eb1d93",
+      "aliases": [
+        "bhindi"
+      ]
+    },
+    {
+      "id": 80,
+      "name": "lettuce",
+      "category": "leafy_greens",
+      "kcal_per_100g": 15,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.25,
+      "color": "#58d0e3",
+      "aliases": []
+    },
+    {
+      "id": 81,
+      "name": "pumpkin",
+      "category": "vegetable",
+      "kcal_per_100g": 26,
+      "avg_thickness_cm": 2.0,
+      "density_g_per_cm3": 0.7,
+      "color": "#c5a911",
+      "aliases": [
+        "kaddu"
+      ]
+    },
+    {
+      "id": 82,
+      "name": "cucumber",
+      "category": "vegetable",
+      "kcal_per_100g": 15,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.9,
+      "color": "#8d2cdc",
+      "aliases": [
+        "kheera"
+      ]
+    },
+    {
+      "id": 83,
+      "name": "white radish",
+      "category": "vegetable",
+      "kcal_per_100g": 18,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.85,
+      "color": "#4cef77",
+      "aliases": [
+        "mooli"
+      ]
+    },
+    {
+      "id": 84,
+      "name": "carrot",
+      "category": "vegetable",
+      "kcal_per_100g": 41,
+      "avg_thickness_cm": 1.2,
+      "density_g_per_cm3": 0.7,
+      "color": "#b81d22",
+      "aliases": [
+        "gajar"
+      ]
+    },
+    {
+      "id": 85,
+      "name": "asparagus",
+      "category": "vegetable",
+      "kcal_per_100g": 20,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.55,
+      "color": "#1d60eb",
+      "aliases": []
+    },
+    {
+      "id": 86,
+      "name": "bamboo shoots",
+      "category": "vegetable",
+      "kcal_per_100g": 27,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.55,
+      "color": "#aee358",
+      "aliases": []
+    },
+    {
+      "id": 87,
+      "name": "broccoli",
+      "category": "vegetable",
+      "kcal_per_100g": 35,
+      "avg_thickness_cm": 3.0,
+      "density_g_per_cm3": 0.35,
+      "color": "#c511b4",
+      "aliases": []
+    },
+    {
+      "id": 88,
+      "name": "celery stick",
+      "category": "vegetable",
+      "kcal_per_100g": 16,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.6,
+      "color": "#2cdcb9",
+      "aliases": []
+    },
+    {
+      "id": 89,
+      "name": "cilantro mint",
+      "category": "leafy_greens",
+      "kcal_per_100g": 23,
+      "avg_thickness_cm": 0.5,
+      "density_g_per_cm3": 0.15,
+      "color": "#ef9f4c",
+      "aliases": [
+        "dhaniya / pudina"
+      ]
+    },
+    {
+      "id": 90,
+      "name": "snow peas",
+      "category": "vegetable",
+      "kcal_per_100g": 42,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.55,
+      "color": "#3f1db8",
+      "aliases": [
+        "matar (approx.)"
+      ]
+    },
+    {
+      "id": 91,
+      "name": "cabbage",
+      "category": "leafy_greens",
+      "kcal_per_100g": 25,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.4,
+      "color": "#2ceb1d",
+      "aliases": [
+        "patta gobi"
+      ]
+    },
+    {
+      "id": 92,
+      "name": "bean sprouts",
+      "category": "vegetable",
+      "kcal_per_100g": 30,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.4,
+      "color": "#e3588b",
+      "aliases": [
+        "moong sprouts"
+      ]
+    },
+    {
+      "id": 93,
+      "name": "onion",
+      "category": "vegetable",
+      "kcal_per_100g": 40,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.7,
+      "color": "#1187c5",
+      "aliases": [
+        "pyaz"
+      ]
+    },
+    {
+      "id": 94,
+      "name": "pepper",
+      "category": "vegetable",
+      "kcal_per_100g": 20,
+      "avg_thickness_cm": 1.0,
+      "density_g_per_cm3": 0.5,
+      "color": "#d3dc2c",
+      "aliases": [
+        "shimla mirch / mirchi"
+      ]
+    },
+    {
+      "id": 95,
+      "name": "green beans",
+      "category": "vegetable",
+      "kcal_per_100g": 31,
+      "avg_thickness_cm": 1.2,
+      "density_g_per_cm3": 0.55,
+      "color": "#c84cef",
+      "aliases": []
+    },
+    {
+      "id": 96,
+      "name": "French beans",
+      "category": "vegetable",
+      "kcal_per_100g": 31,
+      "avg_thickness_cm": 1.2,
+      "density_g_per_cm3": 0.55,
+      "color": "#1db866",
+      "aliases": [
+        "beans sabzi (approx.)"
+      ]
+    },
+    {
+      "id": 97,
+      "name": "king oyster mushroom",
+      "category": "mushroom",
+      "kcal_per_100g": 35,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#eb411d",
+      "aliases": []
+    },
+    {
+      "id": 98,
+      "name": "shiitake",
+      "category": "mushroom",
+      "kcal_per_100g": 34,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#5868e3",
+      "aliases": []
+    },
+    {
+      "id": 99,
+      "name": "enoki mushroom",
+      "category": "mushroom",
+      "kcal_per_100g": 37,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#5ac511",
+      "aliases": []
+    },
+    {
+      "id": 100,
+      "name": "oyster mushroom",
+      "category": "mushroom",
+      "kcal_per_100g": 33,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#dc2ca7",
+      "aliases": []
+    },
+    {
+      "id": 101,
+      "name": "white button mushroom",
+      "category": "mushroom",
+      "kcal_per_100g": 22,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.45,
+      "color": "#4ceeef",
+      "aliases": [
+        "khumb"
+      ]
+    },
+    {
+      "id": 102,
+      "name": "salad",
+      "category": "leafy_greens",
+      "kcal_per_100g": 20,
+      "avg_thickness_cm": 2.5,
+      "density_g_per_cm3": 0.25,
+      "color": "#b88c1d",
+      "aliases": [
+        "undressed; dressing adds a lot"
+      ]
+    },
+    {
+      "id": 103,
+      "name": "other ingredients",
+      "category": "other",
+      "kcal_per_100g": 150,
+      "avg_thickness_cm": 1.5,
+      "density_g_per_cm3": 0.8,
+      "color": "#751deb",
+      "aliases": [
+        "generic fallback"
+      ]
+    }
+  ]
+}
