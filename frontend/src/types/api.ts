@@ -1,0 +1,84 @@
+export type ModelKey = "unet" | "attention_unet" | "deeplabv3plus";
+
+export const MODEL_OPTIONS: { key: ModelKey; label: string; blurb: string }[] = [
+  { key: "deeplabv3plus", label: "DeepLabV3+", blurb: "Multi-scale context, sharp edges" },
+  { key: "attention_unet", label: "Attention U-Net", blurb: "Pretrained encoder + attention" },
+  { key: "unet", label: "U-Net", blurb: "Baseline, trained from scratch" },
+];
+
+export const MODEL_LABELS: Record<ModelKey, string> = {
+  unet: "U-Net",
+  attention_unet: "Attention U-Net",
+  deeplabv3plus: "DeepLabV3+",
+};
+
+export interface FoodItem {
+  class_id: number;
+  name: string;
+  color: string;
+  category: string;
+  pixel_fraction: number;
+  area_cm2: number;
+  est_grams: number;
+  kcal_per_100g: number;
+  est_kcal: number;
+  confidence: number;
+}
+
+export interface PredictResponse {
+  model: ModelKey;
+  inference_ms: number;
+  width: number;
+  height: number;
+  mask_png_base64: string;
+  overlay_png_base64: string;
+  items: FoodItem[];
+  total_kcal: number;
+  plate_detected: boolean;
+  px_per_cm: number;
+  scale_method: "plate" | "image_width";
+  assumptions: string[];
+  demo_mode: boolean;
+}
+
+export interface CompareResponse {
+  results: PredictResponse[];
+  total_ms: number;
+}
+
+export interface ModelStatus {
+  key: ModelKey;
+  loaded: boolean;
+  demo_mode: boolean;
+  reason: string | null;
+}
+
+export interface HealthResponse {
+  status: "ok";
+  device: string;
+  demo_mode: boolean;
+  models: ModelStatus[];
+}
+
+export interface ModelInfo {
+  key: ModelKey;
+  name: string;
+  description: string;
+  params: number;
+  input_size: number;
+  demo_mode: boolean;
+  metrics: { miou: number | null; pixel_acc: number | null; avg_inference_ms: number | null };
+  runtime_avg_inference_ms: number | null;
+}
+
+export interface ModelsResponse {
+  models: ModelInfo[];
+  metrics_source: string | null;
+}
+
+/** What the UI needs to show a result again (also what History stores). */
+export interface AnalysisView {
+  imageSrc: string; // data URL or object URL of the photo
+  maskSrc: string; // data URL of the RGBA class mask
+  result: Omit<PredictResponse, "mask_png_base64" | "overlay_png_base64">;
+}

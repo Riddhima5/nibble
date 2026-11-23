@@ -1,0 +1,165 @@
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
+import { friendlyError, predict } from "../api/client";
+import { LogoMark } from "../components/Logo";
+import { ModelSelector } from "../components/ModelSelector";
+import { ResultsView } from "../components/ResultsView";
+import { ErrorNotice, Spinner } from "../components/Spinner";
+import { UploadDropzone } from "../components/UploadDropzone";
+import { useHistory } from "../hooks/useHistory";
+import { useImageFile } from "../hooks/useImageFile";
+import { toHistoryEntry, toView } from "../lib/analysis";
+import { parsePlateCm } from "../lib/format";
+import type { AnalysisView, ModelKey } from "../types/api";
+
+export function AnalyzePage() {
+  const { file, previewUrl, setFile } = useImageFile();
+  const [model, setModel] = useState<ModelKey>("deeplabv3plus");
+  const [plateCm, setPlateCm] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<AnalysisView | null>(null);
+  const [runId, setRunId] = useState(0); // remounts ResultsView so its UI state resets
+  const [searchParams, setSearchParams] = useSearchParams();
+  const history = useHistory();
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const plateId = useId();
+  const plateHintId = useId();
+
+  // Reopen an analysis from History (/?entry=<id>). A fresh analysis takes precedence.
+  const entryId = searchParams.get("entry");
+  const { get: getEntry } = history;
+  const reopened = useMemo<AnalysisView | null>(() => {
+    const entry = entryId ? getEntry(entryId) : undefined;
+    return entry
+      ? { imageSrc: entry.imageSrc, maskSrc: entry.maskSrc, result: entry.result }
+      : null;
+  }, [entryId, getEntry]);
+  const shownView = view ?? reopened;
+  const missingEntry = Boolean(entryId) && !reopened && !view;
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!file || !previewUrl) {
+      setError("Pick a photo first. Drag one in, choose a file or use your camera.");
+      return;
+    }
+    const plate = parsePlateCm(plateCm);
+    if (plate === "invalid") {
+      setError("Plate diameter should be between 10 and 60 cm.");
+      return;
+    }
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await predict(file, model, plate, ctrl.signal);
+      const next = toView(response, previewUrl);
+      setView(next);
+      setRunId((r) => r + 1);
+      if (entryId) setSearchParams({}, { replace: true });
+      requestAnimationFrame(() =>
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+      toHistoryEntry(next)
+        .then(history.add)
+        .catch(() => undefined); // history is best-effort
+    } catch (err) {
+      if (!ctrl.signal.aborted) setError(friendlyError(err));
+    } finally {
+      if (abortRef.current === ctrl) setLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-10">
+      <section className="flex flex-col items-center gap-3 pt-2 text-center sm:pt-6">
+        <LogoMark size={64} />
+        <h1
+          className="text-5xl font-semibold tracking-tight sm:text-6xl"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          Nibble
+        </h1>
+        <p className="text-xl font-medium text-saffron-800 dark:text-saffron-300">
+          Know what you eat
+        </p>
+        <p className="muted max-w-xl">
+          Snap or upload a photo of your plate. We'll spot each food, estimate the portion and add
+          up the calories.
+        </p>
+      </section>
+
+      <form onSubmit={onSubmit} className="card mx-auto max-w-3xl space-y-6" noValidate>
+        <UploadDropzone
+          previewUrl={previewUrl}
+          onFile={(f) => {
+            setFile(f);
+            setView(null); // the old result's photo URL is about to be revoked
+            setError(null);
+          }}
+          onError={setError}
+          disabled={loading}
+        />
+
+        <ModelSelector value={model} onChange={setModel} disabled={loading} />
+
+        <details className="rounded-2xl border border-stone-200 px-4 py-3 dark:border-stone-700">
+          <summary className="cursor-pointer text-sm font-semibold">Advanced</summary>
+          <div className="mt-3 flex flex-col gap-1">
+            <label htmlFor={plateId} className="text-sm font-medium">
+              Plate diameter (cm)
+            </label>
+            <input
+              id={plateId}
+              type="number"
+              inputMode="decimal"
+              min={10}
+              max={60}
+              step={0.5}
+              placeholder="26"
+              value={plateCm}
+              onChange={(e) => setPlateCm(e.target.value)}
+              aria-describedby={plateHintId}
+              className="w-36 rounded-xl border border-stone-300 bg-white px-3 py-2 dark:border-stone-600 dark:bg-stone-800"
+            />
+            <p id={plateHintId} className="muted text-xs">
+              Used to convert pixels to centimetres. A standard dinner plate is about 26 cm.
+            </p>
+          </div>
+        </details>
+
+        {missingEntry && !error && (
+          <ErrorNotice message="That analysis is no longer in your history." />
+        )}
+        {error && <ErrorNotice message={error} onDismiss={() => setError(null)} />}
+
+        <div className="flex justify-center">
+          <button type="submit" className="btn-primary min-w-48 text-lg" disabled={loading}>
+            {loading ? (
+              <>
+                <Spinner /> Taking a bite…
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true">🍴</span> Analyze
+              </>
+            )}
+          </button>
+        </div>
+        <p aria-live="polite" className="sr-only">
+          {loading ? "Analyzing your photo" : shownView ? "Results ready" : ""}
+        </p>
+      </form>
+
+      <div ref={resultsRef} className="scroll-mt-24">
+        {shownView && <ResultsView key={`${entryId ?? "new"}-${runId}`} view={shownView} />}
+      </div>
+    </div>
+  );
+}
