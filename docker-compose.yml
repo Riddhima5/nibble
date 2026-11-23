@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      NIBBLE_CORS_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+    volumes:
+      # Drop unet.pth / attention_unet.pth / deeplabv3plus.pth / metrics.json here.
+      - ./backend/weights:/app/weights:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: "http://localhost:8000"
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
