@@ -1,0 +1,7 @@
+{
+  "unet": {
+    "miou": 0.0639,
+    "pixel_acc": 0.625,
+    "avg_inference_ms": 46.5
+  }
+}

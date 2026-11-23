@@ -1,0 +1,7 @@
+{
+  "deeplabv3plus": {
+    "miou": 0.2103,
+    "pixel_acc": 0.7318,
+    "avg_inference_ms": 6.6
+  }
+}
