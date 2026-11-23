@@ -1,0 +1,5 @@
+{
+  "unet": { "miou": 0.0, "pixel_acc": 0.0, "avg_inference_ms": null },
+  "attention_unet": { "miou": 0.0, "pixel_acc": 0.0, "avg_inference_ms": null },
+  "deeplabv3plus": { "miou": 0.0, "pixel_acc": 0.0, "avg_inference_ms": null }
+}

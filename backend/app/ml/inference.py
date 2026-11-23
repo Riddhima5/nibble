@@ -1,0 +1,224 @@
+"""Image -> segmentation -> items with calories.
+
+``analyze_image`` is the single entry point used by the API for both trained models and demo
+mode. It returns a plain dict that matches ``schemas.PredictResponse``.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import time
+from dataclasses import dataclass
+from typing import Protocol
+
+import cv2
+import numpy as np
+import torch
+import torch.nn.functional as F
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+from app.nutrition.calories import (
+    FoodDB,
+    PlateDetection,
+    base_assumptions,
+    compute_scale,
+    detect_plate,
+    estimate_item,
+)
+
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+
+
+class Segmenter(Protocol):
+    def predict(
+        self, image_rgb: np.ndarray, plate: PlateDetection
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Return (labels HxW int, per-pixel confidence HxW float) at input resolution."""
+
+
+class InvalidImageError(ValueError):
+    pass
+
+
+# --------------------------------------------------------------------------- decoding
+
+
+@dataclass
+class DecodedImage:
+    rgb: np.ndarray  # HxWx3 uint8, possibly downscaled
+    original_size: tuple[int, int]  # (width, height) as uploaded
+    resized: bool
+
+
+def decode_image(data: bytes, max_side: int) -> DecodedImage:
+    try:
+        img = Image.open(io.BytesIO(data))
+        img = ImageOps.exif_transpose(img)  # phone photos carry their rotation in EXIF
+        img = img.convert("RGB")
+    except (UnidentifiedImageError, OSError) as exc:
+        raise InvalidImageError("The file could not be read as an image.") from exc
+    original = img.size
+    resized = False
+    if max(img.size) > max_side:
+        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+        resized = True
+    return DecodedImage(np.asarray(img, dtype=np.uint8).copy(), original, resized)
+
+
+# --------------------------------------------------------------------------- torch wrapper
+
+
+class TorchSegmenter:
+    """Wraps a trained ``nn.Module``: resize -> normalize -> logits -> full-res argmax."""
+
+    def __init__(self, model: torch.nn.Module, input_size: int, device: torch.device):
+        self.model = model.to(device).eval()
+        self.input_size = input_size
+        self.device = device
+
+    def predict(
+        self, image_rgb: np.ndarray, plate: PlateDetection
+    ) -> tuple[np.ndarray, np.ndarray]:
+        h, w = image_rgb.shape[:2]
+        resized = cv2.resize(
+            image_rgb, (self.input_size, self.input_size), interpolation=cv2.INTER_LINEAR
+        )
+        x = (resized.astype(np.float32) / 255.0 - IMAGENET_MEAN) / IMAGENET_STD
+        tensor = torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0).to(self.device)
+
+        with torch.inference_mode():
+            logits = self.model(tensor)
+            if isinstance(logits, dict):  # e.g. torchvision models return {"out": ...}
+                logits = logits["out"]
+            logits = logits.float()
+            # Upsampling all ~104 channels to full resolution costs hundreds of MB, so only
+            # the classes that win somewhere at model resolution are upsampled. The softmax
+            # denominator (logsumexp over *all* classes) is upsampled as one extra channel so
+            # the confidences are still true softmax probabilities.
+            low_res_argmax = logits.argmax(dim=1)
+            present = torch.unique(low_res_argmax)
+            lse = torch.logsumexp(logits, dim=1, keepdim=True)
+            subset = torch.cat([logits[:, present], lse], dim=1)
+            up = F.interpolate(subset, size=(h, w), mode="bilinear", align_corners=False)[0]
+            sub_logits, up_lse = up[:-1], up[-1]
+            best_val, best_idx = sub_logits.max(dim=0)
+            labels = present[best_idx]
+            conf = torch.exp(best_val - up_lse).clamp(0, 1)
+
+        return labels.cpu().numpy().astype(np.int32), conf.cpu().numpy().astype(np.float32)
+
+
+# --------------------------------------------------------------------------- rendering
+
+
+def _png_base64(array: np.ndarray) -> str:
+    buf = io.BytesIO()
+    Image.fromarray(array).save(buf, format="PNG", optimize=False)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def render_mask(labels: np.ndarray, db: FoodDB) -> np.ndarray:
+    """RGBA mask: each class in its colour, background fully transparent."""
+    safe = np.clip(labels, 0, len(db.palette) - 1)
+    rgba = np.zeros((*labels.shape, 4), dtype=np.uint8)
+    rgba[..., :3] = db.palette[safe]
+    rgba[..., 3] = np.where(labels > 0, 255, 0).astype(np.uint8)
+    return rgba
+
+
+def render_overlay(image_rgb: np.ndarray, mask_rgba: np.ndarray, alpha: float) -> np.ndarray:
+    food = mask_rgba[..., 3:4] > 0
+    blended = image_rgb.astype(np.float32) * (1 - alpha) + mask_rgba[..., :3] * alpha
+    return np.where(food, blended, image_rgb).astype(np.uint8)
+
+
+# --------------------------------------------------------------------------- pipeline
+
+
+def analyze_image(
+    image: DecodedImage,
+    segmenter: Segmenter,
+    *,
+    model_key: str,
+    demo_mode: bool,
+    db: FoodDB,
+    plate_diameter_cm: float,
+    fallback_image_width_cm: float,
+    min_class_fraction: float,
+    overlay_alpha: float,
+    plate: PlateDetection | None = None,
+) -> dict:
+    rgb = image.rgb
+    h, w = rgb.shape[:2]
+    plate = plate if plate is not None else detect_plate(rgb)
+
+    start = time.perf_counter()
+    labels, conf = segmenter.predict(rgb, plate)
+    inference_ms = (time.perf_counter() - start) * 1000.0
+
+    # Drop tiny classes (noise) back to background.
+    total_px = labels.size
+    class_ids, counts = np.unique(labels, return_counts=True)
+    for cid, n in zip(class_ids, counts, strict=True):
+        if cid != 0 and n / total_px < min_class_fraction:
+            labels[labels == cid] = 0
+
+    scale = compute_scale(w, plate, plate_diameter_cm, fallback_image_width_cm)
+    items = []
+    class_ids, counts = np.unique(labels, return_counts=True)
+    for cid, n in zip(class_ids.tolist(), counts.tolist(), strict=True):
+        if cid == 0:
+            continue
+        food = db.get(cid)
+        est = estimate_item(n, scale.px_per_cm, food)
+        items.append(
+            {
+                "class_id": cid,
+                "name": food.name,
+                "color": food.color,
+                "category": food.category,
+                "pixel_fraction": round(n / total_px, 4),
+                "area_cm2": round(est.area_cm2, 1),
+                "est_grams": int(round(est.est_grams)),
+                "kcal_per_100g": food.kcal_per_100g,
+                "est_kcal": int(round(est.est_kcal)),
+                "confidence": round(float(conf[labels == cid].mean()), 3),
+            }
+        )
+    items.sort(key=lambda it: it["est_kcal"], reverse=True)
+
+    mask_rgba = render_mask(labels, db)
+    overlay = render_overlay(rgb, mask_rgba, overlay_alpha)
+
+    assumptions = [scale.assumption, *base_assumptions()]
+    if image.resized:
+        assumptions.append(
+            f"The photo was downscaled from {image.original_size[0]}x{image.original_size[1]} "
+            f"to {w}x{h} pixels for processing; masks are returned at {w}x{h}."
+        )
+    assumptions.append(
+        f"Regions smaller than {min_class_fraction * 100:g}% of the image are ignored as noise."
+    )
+    if demo_mode:
+        assumptions.append(
+            "Demo mode: trained weights are not loaded, so foods are guessed from colour "
+            "clusters. Treat the labels and calories as illustrative only."
+        )
+
+    return {
+        "model": model_key,
+        "inference_ms": int(round(inference_ms)),
+        "width": w,
+        "height": h,
+        "mask_png_base64": _png_base64(mask_rgba),
+        "overlay_png_base64": _png_base64(overlay),
+        "items": items,
+        "total_kcal": int(sum(it["est_kcal"] for it in items)),
+        "plate_detected": plate.found,
+        "px_per_cm": round(scale.px_per_cm, 2),
+        "scale_method": scale.method,
+        "assumptions": assumptions,
+        "demo_mode": demo_mode,
+    }
