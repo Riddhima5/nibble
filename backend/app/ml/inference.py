@@ -217,7 +217,7 @@ def analyze_image(
         "items": items,
         "total_kcal": int(sum(it["est_kcal"] for it in items)),
         "plate_detected": plate.found,
-        "px_per_cm": round(scale.px_per_cm, 2),
+        "px_per_cm": round(float(scale.px_per_cm), 2),
         "scale_method": scale.method,
         "assumptions": assumptions,
         "demo_mode": demo_mode,
