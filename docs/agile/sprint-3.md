@@ -1,60 +1,55 @@
-# Sprint 3: Compare, history, about, quality and delivery
+# Sprint 3: Model training (Kaggle/Colab)
 
 | | |
 | --- | --- |
-| **Dates** | Sat 28 Nov – Mon 30 Nov 2026 (3 days) |
-| **Sprint goal** | Nibble is demo-ready: the three models can be compared, past results reopened, the project explained, and everything is tested in CI and starts with one command. |
-| **Committed** | 25 points |
-| **Completed** | _fill in at review_ |
+| **Jira sprint** | Sprint 3 – Model training ([board](https://riddhimas24cseu0137.atlassian.net/jira/software/projects/NIB/boards/268)) |
+| **Dates (IST)** | Tue 24 Nov 2026, 00:15 – 02:15 |
+| **Closed on board** | Tue 24 Nov 2026, 13:30 |
+| **Sprint goal** | All three models trained on FoodSeg103 on free GPUs and loaded by the backend (no demo mode), with metrics for the comparison. |
+| **Committed** | 22 points (7 issues) |
+| **Completed** | 22 points: all Done |
 
-## Selected stories
+## Sprint backlog
 
-| ID    | Story                                    | Points |
-| ----- | ---------------------------------------- | -----: |
-| NB-14 | Compare all three models                 |      5 |
-| NB-15 | Model metrics table and chart            |      3 |
-| NB-16 | History of recent analyses               |      3 |
-| NB-17 | About page                               |      2 |
-| NB-18 | Light/dark mode, responsive, accessible  |      3 |
-| NB-19 | Continuous integration                   |      3 |
-| NB-20 | One-command Docker setup                 |      3 |
-| NB-21 | Project documentation                    |      3 |
-|       | **Total**                                | **25** |
+| Key | Type | Summary | Pts | Status |
+| --- | --- | --- | ---: | --- |
+| NIB-23 | Story | Training notebook for Kaggle and Colab | 8 | Done |
+| NIB-24 | Research Item | Verify FoodSeg103 source, splits and class IDs | 1 | Done |
+| NIB-25 | Task | Quick-run pipeline test on Kaggle GPU | 1 | Done |
+| NIB-26 | Task | Train baseline U-Net (Kaggle) | 3 | Done |
+| NIB-27 | Task | Train Attention U-Net with ResNet34 encoder (Colab) | 3 | Done |
+| NIB-28 | Task | Train DeepLabV3+ with ResNet34 encoder (Colab) | 3 | Done |
+| NIB-29 | Story | Weight verification script and automatic metrics merge | 3 | Done |
+| | | **Total** | **22** | |
 
-## Tasks
+All issues belong to the epic NIB-4 Model training & evaluation. Acceptance criteria are in the
+[product backlog](product-backlog.md).
 
-| Story | Task | Est. (h) | Status |
-| --- | --- | ---: | --- |
-| NB-14 | Compare page: one upload, three overlay cards with total, ms and items | 2 | Done |
-| NB-15 | Metrics table plus accuracy and inference-time bar charts (validated palette), refreshed after each comparison | 1.5 | Done |
-| NB-16 | `localStorage` history (20 entries, downscaled photo + pixel-exact mask, quota-safe), reopen via `/?entry=id` | 2 | Done |
-| NB-17 | About page with inline SVG diagrams of U-Net, Attention U-Net and DeepLabV3+ | 1.5 | Done |
-| NB-18 | Accessibility pass (skip link, focus rings, labels, contrast); code-split routes and charts | 1 | Done |
-| — | Distinct hand-picked colours for common classes (found while testing in the browser) | 0.5 | Done |
-| NB-19 | GitHub Actions: backend lint + tests + coverage gate, frontend lint + format + types + tests + build, compose check | 1 | Done |
-| NB-20 | Backend Dockerfile (CPU torch), frontend multi-stage build + nginx SPA config, `docker-compose.yml` | 1.5 | Done |
-| NB-21 | README, `architecture.md`, backlog, sprint plans, retros, DoD, velocity | 2.5 | Done |
-| — | Tests: compare page renders three results, history list / reopen / clear | 1 | Done |
+## Outcome
 
-## Sprint-specific Definition of Done
+Test results on the official FoodSeg103 test split (2,135 images), from
+`backend/weights/metrics_*.json`:
 
-- The team-wide [Definition of Done](definition-of-done.md).
-- CI is green on `main`.
-- `docker compose up --build` serves the app at http://localhost:8080.
-- An end-to-end demo script has been rehearsed: analyze → hover legend → compare → history →
-  about.
+| Model | mIoU | Pixel accuracy |
+| --- | ---: | ---: |
+| U-Net (baseline, from scratch) | 6.4 % | 62.5 % |
+| Attention U-Net (ResNet34) | 10.6 % | 68.9 % |
+| DeepLabV3+ (ResNet34) | 21.0 % | 73.2 % |
+
+## Definition of Done
+
+The team-wide [Definition of Done](definition-of-done.md).
 
 ## Burndown
 
-| Day | Date   | Ideal | Actual |
-| --- | ------ | ----: | -----: |
-| 0   | 28 Nov |    25 |     25 |
-| 1   | 28 Nov | 16.7 |        |
-| 2   | 29 Nov |  8.3 |        |
-| 3   | 30 Nov |     0 |        |
+| Point in time | Remaining points |
+| --- | ---: |
+| Sprint start (24 Nov, 00:15) | 22 |
+| Sprint closed (24 Nov, 13:30) | 0 |
+
+Intermediate values were not recorded here. Jira's **Reports → Burndown chart** for this
+sprint has the exact timeline.
 
 ## Review notes
 
-- Demo: _what was shown_
-- Stories accepted: _list_
-- Carried over: _list, with reason_
+_To fill in._

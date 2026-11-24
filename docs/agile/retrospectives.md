@@ -1,73 +1,54 @@
 # Sprint Retrospectives
 
-Format: **Went well / To improve / Action items**. Each action item has an owner and a check
-in the next sprint. Fill these in at the end of each sprint. The prompts are there to help.
+One retrospective per Jira sprint (project NIB). Fill in each section at the end of its
+sprint.
 
 ---
 
-## Sprint 1: Backend, inference and calorie module
-
-**Sprint goal met?** _yes / partly / no_ · **Velocity:** _completed_ / 30 points
+## Sprint 1: Backend & calorie engine (23 Nov 2026)
 
 ### What went well
-- _e.g. pulling the demo segmenter forward meant the API was testable without weights_
--
 
 ### What to improve
-- _e.g. estimates for plate detection were too optimistic_
--
 
 ### Action items
-| Action | Owner | Check in Sprint 2 |
-| --- | --- | --- |
-| _e.g. time-box CV tuning to 1 h, then move on with a documented fallback_ | me | ☐ |
-| | | ☐ |
 
 ---
 
-## Sprint 2: Frontend analyze flow and demo mode
-
-**Sprint goal met?** _yes / partly / no_ · **Velocity:** _completed_ / 27 points
+## Sprint 2: Web frontend (23–24 Nov 2026)
 
 ### What went well
--
--
 
 ### What to improve
--
--
 
 ### Action items
-| Action | Owner | Check in Sprint 3 |
-| --- | --- | --- |
-| | me | ☐ |
-| | | ☐ |
 
 ---
 
-## Sprint 3: Compare, history, about, quality and delivery
-
-**Sprint goal met?** _yes / partly / no_ · **Velocity:** _completed_ / 25 points
+## Sprint 3: Model training, Kaggle/Colab (24 Nov 2026)
 
 ### What went well
--
--
 
 ### What to improve
--
--
 
-### Action items (for future work)
-| Action | Owner | Follow-up |
-| --- | --- | --- |
-| | me | ☐ |
-| | | ☐ |
+### Action items
 
 ---
 
-## Project-level reflection (after the last sprint)
+## Sprint 4: Fixes, honest results & accounts (24 Nov 2026)
 
-- Which Agile practice helped most on a solo project (backlog, sprint goals, DoD, burndown,
-  retros)?
-- How accurate were the story-point estimates? Compare `velocity.md` with the plan.
-- What would you change about the sprint length for a one-week project?
+### What went well
+
+### What to improve
+
+### Action items
+
+---
+
+## Sprint 5: Quality, docs & demo (25 Nov 2026)
+
+### What went well
+
+### What to improve
+
+### Action items

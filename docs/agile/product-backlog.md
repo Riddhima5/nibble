@@ -1,264 +1,295 @@
 # Nibble: Product Backlog
 
-**Product:** Nibble, "Know what you eat". A web app that segments food in a photo and estimates
-its calories, and compares three segmentation models.
-**Product owner / team:** solo project (CSET 455 Agile Software Development Lab, Bennett University)
-**Estimation:** story points on the Fibonacci scale (1, 2, 3, 5, 8, 13).
-**Prioritisation:** MoSCoW (Must / Should / Could / Won't this release).
+This mirrors the Jira project **NIB**:
+[board](https://riddhimas24cseu0137.atlassian.net/jira/software/projects/NIB/boards/268) ·
+[all issues](https://riddhimas24cseu0137.atlassian.net/issues?jql=project%20%3D%20NIB%20ORDER%20BY%20key%20ASC).
+Jira is the source of truth. Statuses below are as of **24 Nov 2026**.
 
-## Personas
+**Estimation:** story points (Fibonacci). **Prioritisation:** Jira priority
+(Highest → Low). All times are IST (UTC+5:30).
 
-- **Health-conscious student:** photographs meals on a phone and wants a quick calorie estimate.
-- **ML reviewer (faculty / evaluator):** wants to see the three architectures compared on the
-  same images, with honest metrics.
-- **Developer (me):** needs the app to run, be tested and be deployable with one command, even
-  without trained weights.
+## Epics
 
-## Summary
+| Key | Epic |
+| --- | --- |
+| NIB-1 | Backend & ML inference pipeline |
+| NIB-2 | Calorie estimation |
+| NIB-3 | Web frontend |
+| NIB-4 | Model training & evaluation |
+| NIB-5 | Accounts & result quality |
+| NIB-6 | Quality, docs & delivery |
 
-| ID    | Story                                   | Epic            | Points | MoSCoW | Sprint |
-| ----- | --------------------------------------- | --------------- | -----: | ------ | :----: |
-| NB-01 | Segmentation inference API              | ML core         |      8 | Must   |   1    |
-| NB-02 | Load models once, any checkpoint format | ML core         |      5 | Must   |   1    |
-| NB-03 | Calorie estimation from the mask        | Nutrition       |      8 | Must   |   1    |
-| NB-04 | Nutrition table for all 103 classes     | Nutrition       |      5 | Must   |   1    |
-| NB-05 | Upload validation and clear errors      | API             |      3 | Must   |   1    |
-| NB-06 | Health and model-info endpoints         | API             |      1 | Must   |   1    |
-| NB-07 | Upload a photo (drag and drop / picker) | Analyze         |      3 | Must   |   2    |
-| NB-08 | Mobile camera capture                   | Analyze         |      2 | Should |   2    |
-| NB-09 | Choose model and plate size             | Analyze         |      2 | Should |   2    |
-| NB-10 | Segmentation overlay with highlighting  | Results         |      8 | Must   |   2    |
-| NB-11 | Calorie total, table and donut chart    | Results         |      5 | Must   |   2    |
-| NB-12 | "How we estimated this" assumptions     | Results         |      2 | Must   |   2    |
-| NB-13 | Demo mode without trained weights       | ML core         |      5 | Must   |   2    |
-| NB-14 | Compare all three models                | Compare         |      5 | Should |   3    |
-| NB-15 | Model metrics table and chart           | Compare         |      3 | Should |   3    |
-| NB-16 | History of recent analyses              | History         |      3 | Should |   3    |
-| NB-17 | About page                              | Content         |      2 | Should |   3    |
-| NB-18 | Light/dark mode, responsive, accessible | UX              |      3 | Should |   3    |
-| NB-19 | Continuous integration                  | DevOps          |      3 | Must   |   3    |
-| NB-20 | One-command Docker setup                | DevOps          |      3 | Should |   3    |
-| NB-21 | Project documentation                   | Docs            |      3 | Must   |   3    |
-| NB-22 | Macronutrient breakdown                 | Nutrition       |      8 | Won't  |   –    |
-| NB-23 | Depth-based volume estimation           | ML core         |     13 | Won't  |   –    |
-| NB-24 | Correct a wrong label / portion         | Results         |      5 | Could  |   –    |
-| NB-25 | Accounts and cloud-synced history       | History         |      8 | Won't  |   –    |
+## Backlog
 
-**Committed for this release:** NB-01 to NB-21 = **82 points**.
+| Key | Type | Summary | Epic | Pts | Priority | Sprint | Status |
+| --- | --- | --- | --- | ---: | --- | :---: | --- |
+| NIB-7 | Story | Set up repository structure and tooling | NIB-6 | 2 | High | S1 | Done |
+| NIB-8 | Story | FastAPI app with health and models endpoints | NIB-1 | 3 | High | S1 | Done |
+| NIB-9 | Story | Model registry loads all three architectures at startup | NIB-1 | 5 | High | S1 | Done |
+| NIB-10 | Story | Predict endpoint returns mask, overlay and detected items | NIB-1 | 8 | Highest | S1 | Done |
+| NIB-11 | Story | Compare endpoint runs one image through all three models | NIB-1 | 3 | Medium | S1 | Done |
+| NIB-12 | Story | Demo mode when trained weights are missing | NIB-1 | 5 | High | S1 | Done |
+| NIB-13 | Story | Nutrition database for all FoodSeg103 classes | NIB-2 | 3 | High | S1 | Done |
+| NIB-14 | Story | Plate detection for pixel-to-cm scale | NIB-2 | 5 | Medium | S1 | Done |
+| NIB-15 | Story | Gram and calorie calculation with listed assumptions | NIB-2 | 3 | High | S1 | Done |
+| NIB-16 | Story | App shell, routing, Nibble branding and dark mode | NIB-3 | 3 | High | S2 | Done |
+| NIB-17 | Story | Image upload with drag-and-drop and mobile camera | NIB-3 | 3 | Highest | S2 | Done |
+| NIB-18 | Story | Segmentation overlay with opacity slider and legend | NIB-3 | 5 | High | S2 | Done |
+| NIB-19 | Story | Results table, total kcal card and calorie donut chart | NIB-3 | 5 | High | S2 | Done |
+| NIB-20 | Story | Compare page with three overlays and metrics table | NIB-3 | 5 | Medium | S2 | Done |
+| NIB-21 | Story | History page for recent analyses | NIB-3 | 2 | Low | S2 | Done |
+| NIB-22 | Story | About page: models, datasets, method, limitations | NIB-3 | 2 | Low | S2 | Done |
+| NIB-23 | Story | Training notebook for Kaggle and Colab | NIB-4 | 8 | Highest | S3 | Done |
+| NIB-24 | Research Item | Verify FoodSeg103 source, splits and class IDs | NIB-4 | 1 | High | S3 | Done |
+| NIB-25 | Task | Quick-run pipeline test on Kaggle GPU | NIB-4 | 1 | High | S3 | Done |
+| NIB-26 | Task | Train baseline U-Net (Kaggle) | NIB-4 | 3 | High | S3 | Done |
+| NIB-27 | Task | Train Attention U-Net with ResNet34 encoder (Colab) | NIB-4 | 3 | High | S3 | Done |
+| NIB-28 | Task | Train DeepLabV3+ with ResNet34 encoder (Colab) | NIB-4 | 3 | High | S3 | Done |
+| NIB-29 | Story | Weight verification script and automatic metrics merge | NIB-4 | 3 | High | S3 | Done |
+| NIB-30 | Bug | Calorie totals far too high for drinks and close-ups | NIB-2 | 5 | Highest | S4 | In Progress |
+| NIB-31 | Bug | Average inference time inflated by cold first request | NIB-1 | 2 | Medium | S4 | In Progress |
+| NIB-32 | Story | Honest results UI: plate share, uncertain items, coverage note | NIB-5 | 3 | High | S4 | To Do |
+| NIB-33 | Story | Sign up, log in and log out | NIB-5 | 8 | Medium | S4 | To Do |
+| NIB-34 | Story | Save analysis history to the user's account | NIB-5 | 5 | Medium | S4 | To Do |
+| NIB-35 | Story | Automated tests and CI pipeline | NIB-6 | 3 | High | S5 | To Do |
+| NIB-36 | Task | Docker Compose build and push to GitHub | NIB-6 | 2 | Medium | S5 | To Do |
+| NIB-37 | Task | Agile documentation: burndown, velocity, retrospectives | NIB-6 | 3 | High | S5 | To Do |
+| NIB-38 | Task | README, screenshots and results write-up | NIB-6 | 2 | Medium | S5 | To Do |
+| NIB-39 | Task | Demo preparation and rehearsal | NIB-6 | 2 | High | S5 | To Do |
+| NIB-40 | Story | Fine-tune on an Indian food segmentation dataset (future) | NIB-4 | 13 | Low | – | To Do |
+
+**Planned across sprints:** 119 points (S1 37 · S2 25 · S3 22 · S4 23 · S5 12).
+**Not in a sprint:** NIB-40 (13 points). It is a product backlog item for a later release.
 
 ---
 
 ## Stories and acceptance criteria
 
-### NB-01 Segmentation inference API (8, Must)
-
-*As a health-conscious student, I want the app to find each food in my photo pixel by pixel,
-so that it knows what is on my plate and how much of it there is.*
-
-- [ ] `POST /api/predict` accepts an image and a model key (`unet`, `attention_unet`,
-      `deeplabv3plus`).
-- [ ] The image is resized to the training size (default 512 × 512, configurable), normalised
-      with ImageNet statistics and run under `torch.inference_mode()`.
-- [ ] Logits are upsampled to the original resolution before `argmax`.
-- [ ] Classes covering < 0.5 % of pixels are dropped as noise.
-- [ ] Each item reports confidence = mean softmax probability over its pixels.
-- [ ] The response includes a colour-coded mask PNG and an overlay PNG at the input size, plus
-      `inference_ms`.
-- [ ] Uses the GPU if one is available, otherwise the CPU.
-
-### NB-02 Load models once, any checkpoint format (5, Must)
-
-*As the developer, I want the three models loaded once at startup from whatever checkpoint
-format I saved, so that requests are fast and I don't have to re-save my weights.*
-
-- [ ] Models are loaded in the app lifespan, not per request.
-- [ ] Accepts a raw `state_dict`, a dict with `model_state_dict` (or `state_dict` / `model`),
-      and a pickled `nn.Module`.
-- [ ] Strips `module.` (DataParallel) and `_orig_mod.` (torch.compile) prefixes.
-- [ ] A checkpoint that doesn't fit the architecture is reported with example missing and
-      unexpected keys, and does not crash the server.
-
-### NB-03 Calorie estimation from the mask (8, Must)
-
-*As a health-conscious student, I want an estimated weight and calorie count for each food, so
-that I can understand roughly how much I'm eating.*
-
-- [ ] The plate is detected with OpenCV (Hough circle, then ellipse fallback).
-      Pixels-per-cm = plate pixel diameter ÷ plate diameter (default 26 cm).
-- [ ] With no plate, the image width is assumed to span 35 cm, and this is stated in
-      `assumptions`.
-- [ ] area (cm²) = pixels ÷ (px/cm)²; grams = area × thickness × density;
-      kcal = grams × kcal per 100 g ÷ 100.
-- [ ] Unit test: a known area gives known grams and kcal (100 cm² of rice → 160 g → 208 kcal).
-- [ ] Every assumption is returned in the response.
-
-### NB-04 Nutrition table for all 103 classes (5, Must)
-
-*As an ML reviewer, I want every FoodSeg103 class to have a name, colour and nutrition values,
-so that any prediction can be turned into calories.*
-
-- [ ] `food_db.json` covers class ids 0–103 with name, category, kcal/100 g, thickness,
-      density and a unique colour.
-- [ ] Per-category defaults (grains, curries/liquids, breads, fruit, meat, vegetables, …).
-- [ ] Indian equivalents are listed as aliases where a matching class exists (rajma, roti,
-      dal, bhindi…).
-- [ ] The file is clearly marked as approximate.
-
-### NB-05 Upload validation and clear errors (3, Must)
-
-*As a user, I want a clear message when my file can't be used, so that I know what to do
-next.*
-
-- [ ] JPEG, PNG and WebP only (checked by MIME type and by decoding the bytes) → otherwise 415.
-- [ ] Files over 10 MB → 413. An empty or corrupt file → 400. An unknown model → 400.
-      An invalid plate size → 422.
-- [ ] Phone EXIF rotation is respected. Very large photos are downscaled and the response says
-      so.
-
-### NB-06 Health and model-info endpoints (1, Must)
-
-*As the developer, I want to see which models are loaded and why any are in demo mode, so that
-I can debug my weights quickly.*
-
-- [ ] `GET /api/health` returns status, device and per-model `demo_mode` with a reason.
-- [ ] `GET /api/models` returns name, parameter count, input size and metrics from
-      `weights/metrics.json`.
-
-### NB-07 Upload a photo (3, Must)
-
-*As a health-conscious student, I want to drag a photo in or pick one, so that I can analyse
-any picture I already have.*
-
-- [ ] Drag and drop and click-to-upload both work, with an image preview.
-- [ ] The wrong type or size is rejected in the browser with friendly text before any upload.
-- [ ] All controls are keyboard reachable and labelled.
-
-### NB-08 Mobile camera capture (2, Should)
-
-*As a student at the canteen, I want to take the photo straight from my phone camera, so that
-logging a meal takes seconds.*
-
-- [ ] A "Take a photo" button uses `<input capture="environment">`.
-- [ ] The layout works at 360 px width, with a thumb-friendly bottom navigation bar.
-
-### NB-09 Choose model and plate size (2, Should)
-
-*As an ML reviewer, I want to pick which model runs and set the real plate size, so that I can
-test each architecture and improve the scale.*
-
-- [ ] Three model options, with DeepLabV3+ as the default.
-- [ ] An optional plate diameter (10–60 cm) under "Advanced".
-
-### NB-10 Segmentation overlay with highlighting (8, Must)
-
-*As a user, I want to see what the model found on top of my photo, so that I can trust (or
-question) the result.*
-
-- [ ] Original and overlay are shown side by side (stacked on mobile).
-- [ ] An opacity slider changes the mask strength live.
-- [ ] Hovering or focusing a legend item, table row or donut slice highlights that class and
-      dims the rest (canvas rendering).
-
-### NB-11 Calorie total, table and donut chart (5, Must)
-
-*As a health-conscious student, I want a clear total and a per-item breakdown, so that I can see
-which food contributes most.*
-
-- [ ] A big total-kcal card.
-- [ ] A table with area, grams, kcal and confidence per item.
-- [ ] A donut chart of the calorie share, in the same colours as the mask, with a tooltip.
-- [ ] When no food is detected: "Hmm, no food spotted on this plate".
-
-### NB-12 "How we estimated this" (2, Must)
-
-*As an ML reviewer, I want every assumption visible, so that the estimate is transparent.*
-
-- [ ] An expandable section lists the response's `assumptions` and the formula.
-
-### NB-13 Demo mode without trained weights (5, Must)
-
-*As the developer, I want the app to work end to end before my training finishes, so that I
-can build and demo the UI.*
-
-- [ ] A missing or bad checkpoint → that model uses the colour-clustering demo segmenter
-      (k-means in LAB, plate/background removal).
-- [ ] The API returns `demo_mode: true`, and the UI shows "Demo mode — trained weights not
-      loaded".
-- [ ] The server never crashes because weights are absent. CI runs with no weights at all.
-
-### NB-14 Compare all three models (5, Should)
-
-*As an ML reviewer, I want to run one photo through all three models, so that I can compare
-their masks, totals and speed.*
-
-- [ ] `POST /api/compare` returns three results with inference times, using one shared plate
-      scale.
-- [ ] Three overlay cards in a row (stacked on mobile), each with total kcal, ms and items.
-
-### NB-15 Model metrics table and chart (3, Should)
-
-*As an ML reviewer, I want mIoU, pixel accuracy, size and speed side by side, so that I can
-judge the trade-offs.*
-
-- [ ] A table with mIoU, pixel accuracy, parameters, input size and average inference ms.
-- [ ] A bar chart for accuracy (when metrics exist) and for inference time.
-- [ ] Missing metrics show "—" plus a hint to add `metrics.json`.
-
-### NB-16 History of recent analyses (3, Should)
-
-*As a health-conscious student, I want my last analyses saved, so that I can look back at what
-I ate.*
-
-- [ ] The last 20 analyses are stored in `localStorage` (thumbnail, date, model, total kcal).
-- [ ] Clicking an entry reopens the full result. Single delete, and clear-all with
-      confirmation.
-- [ ] Survives a full storage quota by dropping the oldest entries.
-
-### NB-17 About page (2, Should)
-
-*As an evaluator, I want a page explaining the models, datasets and method, so that I can
-understand the project without reading the code.*
-
-- [ ] Architectures with a simple diagram each, the datasets, the calorie method, limitations
-      and the course credit.
-
-### NB-18 Light/dark mode, responsive, accessible (3, Should)
-
-*As any user, I want the app to be comfortable to use on my device and theme, so that it's
-pleasant and inclusive.*
-
-- [ ] A light/dark toggle that remembers the choice and follows the OS by default.
-- [ ] Labelled inputs, a skip link, visible focus, alt text, and AA-contrast buttons.
-
-### NB-19 Continuous integration (3, Must)
-
-*As the developer, I want lint and tests to run on every push, so that regressions are caught
-early.*
-
-- [ ] A GitHub Actions workflow runs ruff, black, pytest (with coverage ≥ 70 % on `nutrition/`
-      and `api/`), ESLint, Prettier, tsc, Vitest and the build.
-- [ ] Passes without model weights or a GPU.
-
-### NB-20 One-command Docker setup (3, Should)
-
-*As an evaluator, I want to start the whole app with one command, so that I can try it without
-setting up Python and Node.*
-
-- [ ] `docker compose up --build` serves the frontend on :8080 and the API on :8000.
-- [ ] The weights folder is mounted read-only. The app still runs locally without Docker.
-
-### NB-21 Project documentation (3, Must)
-
-*As an evaluator, I want clear docs, so that I can set up, use and assess the project.*
-
-- [ ] README (setup, weights, env vars, API, method, limitations), an architecture doc with
-      diagrams, and these Agile artifacts.
-
-### Not in this release
-
-- **NB-22 Macronutrients (Won't):** needs per-class protein/fat/carb data and validation.
-- **NB-23 Depth-based volume (Won't):** needs a depth model or a reference object; research
-  scope.
-- **NB-24 Correct a label or portion (Could):** let users fix a class or slide grams before
-  saving.
-- **NB-25 Accounts and cloud history (Won't):** privacy and hosting work beyond a lab project.
+Copied from the Jira issue descriptions.
+
+### Backend & ML inference pipeline (NIB-1)
+
+**NIB-8 FastAPI app with health and models endpoints** (3)
+*As a frontend developer I want /api/health and /api/models endpoints so that the UI knows
+which models are loaded and their metrics.*
+- GET /api/health returns status and per-model loaded/demo state
+- GET /api/models returns name, params, input size, mIoU, pixel accuracy
+- CORS configured for the frontend origin
+
+**NIB-9 Model registry loads all three architectures at startup** (5)
+*As a user I want models loaded once at startup so that each prediction is fast.*
+- U-Net, Attention U-Net and DeepLabV3+ built from architectures.py
+- Accepts plain state_dict or checkpoint dict; strips `module.` prefix
+- Uses GPU if available, else CPU
+
+**NIB-10 Predict endpoint returns mask, overlay and detected items** (8)
+*As a user I want to upload a food photo and get a segmentation result so that I can see what
+is on my plate.*
+- POST /api/predict accepts JPEG/PNG/WebP up to 10 MB, rejects others with a clear 4xx
+- Returns colour mask, overlay, detected items with confidence, inference time
+- Classes under 0.5% of pixels are dropped as noise
+
+**NIB-11 Compare endpoint runs one image through all three models** (3)
+*As a student evaluating models I want one image run through all three models so that I can
+compare them side by side.*
+- POST /api/compare returns three results with inference time each
+- Works when some models are in demo mode
+
+**NIB-12 Demo mode when trained weights are missing** (5)
+*As a developer I want the app to run without trained weights so that the UI can be built and
+demoed before training finishes.*
+- Missing checkpoint → model runs in demo mode, never crashes
+- API returns demo_mode: true; UI shows a banner
+- /api/health explains why a model is in demo mode
+
+**NIB-31 Average inference time inflated by cold first request** (Bug, 2)
+Found: the first request after startup is slow (U-Net ~2.9 s vs ~0.34 s warm), and it is
+included in the Compare page average.
+Fix: a warm-up inference pass for all three models at startup; exclude the first request from
+the average.
+
+### Calorie estimation (NIB-2)
+
+**NIB-13 Nutrition database for all FoodSeg103 classes** (3)
+*As a user I want calorie values per food so that estimates can be computed.*
+- food_db.json covers all 103 classes + background
+- Each entry has kcal/100 g, density and thickness defaults
+- File clearly marked as approximate
+
+**NIB-14 Plate detection for pixel-to-cm scale** (5)
+*As a user I want portion sizes scaled to my plate so that gram estimates are realistic.*
+- OpenCV detects the plate circle and computes pixels per cm from the plate diameter
+  (default 26 cm)
+- Falls back to a default scale when no plate is found, and says so in assumptions
+
+**NIB-15 Gram and calorie calculation with listed assumptions** (3)
+*As a user I want an estimated weight and kcal per item and a total so that I know what I'm
+eating.*
+- grams = area × thickness × density; kcal = grams × kcal/100 g
+- Response lists every assumption used
+- Unit tests check known area → known grams/kcal
+
+**NIB-30 Calorie totals far too high for drinks and close-ups** (Bug, 5)
+Found: a drink photo returned 5,143 kcal. The plate detector picked up the glass rim as a
+26 cm plate, and liquids get a fixed 6 cm depth over their whole visible area.
+Fix:
+- Fixed serving size for drinks (e.g. 250 ml)
+- Per-item and per-image caps, noted in assumptions when applied
+- Reject circles too small to be a plate
+
+Done when the drink photo and 2–3 normal plates give plausible totals.
+
+### Web frontend (NIB-3)
+
+**NIB-16 App shell, routing, Nibble branding and dark mode** (3)
+*As a user I want a clean, branded app so that it feels like a real product.*
+- React Router with Analyze, Compare, History, About
+- Nibble logo (plate with a bite), favicon, title "Nibble — Know what you eat"
+- Light/dark mode toggle; responsive mobile-first layout
+
+**NIB-17 Image upload with drag-and-drop and mobile camera** (3)
+*As a user I want to drag, pick or photograph my plate so that analysing food is quick.*
+- Drag-and-drop, click to upload, camera capture on mobile
+- Image preview; model selector (DeepLabV3+ default); optional plate diameter
+- Friendly errors for wrong file type or server down
+
+**NIB-18 Segmentation overlay with opacity slider and legend** (5)
+*As a user I want to see which part of the plate is which food so that I can trust the
+result.*
+- Original and overlay side by side
+- Opacity slider; legend chips per detected food
+- Hovering a legend item highlights that class on the canvas
+
+**NIB-19 Results table, total kcal card and calorie donut chart** (5)
+*As a user I want a clear calorie summary so that I can see the total and what contributes
+most.*
+- Total kcal card; donut chart of kcal per item
+- Item-by-item table with grams, kcal, confidence
+- Expandable "How we estimated this" section
+
+**NIB-20 Compare page with three overlays and metrics table** (5)
+*As a student I want to compare the three models visually and by metrics so that I can
+present the evaluation.*
+- Three overlays in a row with total kcal and inference time
+- Metrics table/bar chart: mIoU, pixel accuracy, params, avg inference ms
+
+**NIB-21 History page for recent analyses** (2)
+*As a user I want to see my last analyses so that I can revisit them.*
+- Last 20 analyses stored locally with thumbnail, date, model, total kcal
+- Click to reopen; clear button
+
+**NIB-22 About page: models, datasets, method, limitations** (2)
+*As a reviewer I want an explanation of how Nibble works so that I can understand its method
+and limits.*
+- Short description of each architecture and the datasets
+- Calorie method and limitations
+- Credit: CSET 455 Agile Software Development Lab, Bennett University
+
+### Model training & evaluation (NIB-4)
+
+**NIB-23 Training notebook for Kaggle and Colab** (8)
+*As a developer I want one notebook that trains any of the three models on a free GPU so that
+weights load into the backend without mismatches.*
+- Uses the exact model code from architectures.py (test fails if they drift)
+- 256×256 input, AMP, Dice + CE loss, AdamW + cosine; 10 epochs (pretrained) / 15 (baseline)
+- Saves best checkpoint by val mIoU, metrics JSON, curves, sample predictions, per-class IoU
+- QUICK_RUN flag for a 1-epoch pipeline test
+
+**NIB-24 Verify FoodSeg103 source, splits and class IDs** (Research, 1)
+Confirm the Hugging Face copy (EduardoPacheco/FoodSeg103) is public, check split sizes
+(4,983 train / 2,135 test) and that mask labels are class IDs 0–103.
+Outcome: confirmed; no login needed.
+
+**NIB-25 Quick-run pipeline test on Kaggle GPU** (Task, 1)
+Run the notebook with QUICK_RUN = True on a Kaggle T4 to confirm data loading, training,
+evaluation and saving work on GPU before full runs. Done when the run completes and saves
+outputs.
+
+**NIB-26 Train baseline U-Net (Kaggle)** (Task, 3)
+Full run of the from-scratch U-Net on a Kaggle T4 (15 epochs, 256px). Done when unet.pth and
+metrics_unet.json are in backend/weights/.
+
+**NIB-27 Train Attention U-Net with ResNet34 encoder (Colab)** (Task, 3)
+Full run of the pretrained-encoder U-Net with attention gates on a Colab T4 (10 epochs,
+256px). Done when attention_unet.pth and metrics_attention_unet.json are in backend/weights/.
+
+**NIB-28 Train DeepLabV3+ with ResNet34 encoder (Colab)** (Task, 3)
+Full run of DeepLabV3+ on a Colab T4 (10 epochs, 256px). Moved from the Kaggle queue to
+Colab because Kaggle ran one GPU job at a time. Done when deeplabv3plus.pth and
+metrics_deeplabv3plus.json are in backend/weights/.
+
+**NIB-29 Weight verification script and automatic metrics merge** (3)
+*As a developer I want to check trained weights before starting the server so that
+mismatches are caught early.*
+- verify_weights.py prints OK or the exact shape mismatch with a settings hint
+- Backend merges metrics_\<model\>.json files; quick-run metrics ignored
+- /api/health shows all three models loaded (not demo)
+
+**NIB-40 Fine-tune on an Indian food segmentation dataset (future)** (13, not in a sprint)
+*As a user in India I want dishes like dal, raita, roti and sabzi recognised so that
+estimates work on everyday meals.*
+- Find or annotate an Indian food segmentation dataset
+- Fine-tune the best model with longer training (25+ epochs, 384px)
+- Measurable improvement on an Indian test set
+
+### Accounts & result quality (NIB-5)
+
+**NIB-32 Honest results UI: plate share, uncertain items, coverage note** (3)
+*As a user I want results that show how sure the model is so that I'm not misled by wrong
+labels.*
+Context: testing on an Indian thali showed misclassifications (raita → ice cream,
+dal → sauce) because FoodSeg103 has few Indian dishes, and the Area (cm²) column was
+confusing.
+- Area column replaced by "Plate share" (%)
+- Items under 30% confidence greyed out, tagged "uncertain", excluded from the total by
+  default (toggle to include)
+- Note about FoodSeg103's limited Indian food coverage
+- Default model = highest test mIoU
+
+**NIB-33 Sign up, log in and log out** (8)
+*As a user I want an account so that my analyses are saved.*
+- POST /api/auth/signup, /api/auth/login (JWT, 7-day expiry), GET /api/auth/me
+- Passwords hashed with bcrypt; SQLite database created on startup
+- /login and /signup pages in Nibble style with validation and friendly errors
+- "Continue as guest"; analysing works without login
+- Navbar shows name + Log out when logged in
+
+**NIB-34 Save analysis history to the user's account** (5)
+*As a logged-in user I want my history saved to my account so that I can see it on any
+device.*
+- Analyses saved with date, model, total kcal, items, thumbnail
+- GET /api/history and DELETE /api/history/{id}
+- Guests keep local history with a "Log in to save your history" banner
+
+### Quality, docs & delivery (NIB-6)
+
+**NIB-7 Set up repository structure and tooling** (2)
+*As a developer I want a clean repo with backend, frontend and docs folders so that work can
+proceed in parallel.*
+- backend/, frontend/, docs/, training/ folders exist
+- ruff/black and ESLint/Prettier configured
+- .gitignore excludes weights, venv, node_modules
+
+**NIB-35 Automated tests and CI pipeline** (3)
+*As a developer I want tests running on every push so that changes don't break the app.*
+- pytest: upload validation, health, predict (demo mode), calorie maths, checkpoint loading,
+  auth
+- Vitest: upload, results table, compare page
+- GitHub Actions runs lint + tests without weights or GPU; green on main
+
+**NIB-36 Docker Compose build and push to GitHub** (Task, 2)
+Run `docker compose up --build` once to confirm backend + frontend start together, then push
+the repo to GitHub so CI runs. Done when compose starts both services and the CI run is green.
+
+**NIB-37 Agile documentation: burndown, velocity, retrospectives** (Task, 3)
+Update docs/agile/ to match this Jira board: real sprint dates, actual burndown, velocity per
+sprint and a retrospective for each of the 5 sprints. Done when the docs match the Jira
+sprints and every retro section is filled in.
+
+**NIB-38 README, screenshots and results write-up** (Task, 2)
+Add screenshots to docs/screenshots/, the mIoU / pixel accuracy table for the three models,
+training curves, and the limitations (Indian food coverage, short training) to the README.
+
+**NIB-39 Demo preparation and rehearsal** (Task, 2)
+Pick 3 test photos the model handles well, plus the thali as a known limitation. Create a demo
+account and rehearse a 5-minute walkthrough: Analyze → Compare → Jira board → limitations.

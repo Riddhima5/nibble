@@ -1,60 +1,43 @@
-# Sprint 2: Frontend analyze flow and demo mode
+# Sprint 2: Web frontend
 
 | | |
 | --- | --- |
-| **Dates** | Thu 26 Nov – Fri 27 Nov 2026 (2 days) |
-| **Sprint goal** | From a phone or a laptop, a user can pick or take a photo, analyse it and understand the result (overlay, items, total, assumptions). Demo mode is clearly flagged. |
-| **Committed** | 27 points |
-| **Completed** | _fill in at review_ |
+| **Jira sprint** | Sprint 2 – Web frontend ([board](https://riddhimas24cseu0137.atlassian.net/jira/software/projects/NIB/boards/268)) |
+| **Dates (IST)** | Mon 23 Nov 2026, 23:55 – Tue 24 Nov 2026, 00:15 |
+| **Closed on board** | Tue 24 Nov 2026, 13:30 |
+| **Sprint goal** | Users can upload a photo, see the segmentation overlay and calorie breakdown, compare models, and view history and the About page. |
+| **Committed** | 25 points (7 stories) |
+| **Completed** | 25 points: all Done |
 
-## Selected stories
+## Sprint backlog
 
-| ID    | Story                                    | Points |
-| ----- | ---------------------------------------- | -----: |
-| NB-07 | Upload a photo (drag and drop / picker)  |      3 |
-| NB-08 | Mobile camera capture                    |      2 |
-| NB-09 | Choose model and plate size              |      2 |
-| NB-10 | Segmentation overlay with highlighting   |      8 |
-| NB-11 | Calorie total, table and donut chart     |      5 |
-| NB-12 | "How we estimated this" assumptions      |      2 |
-| NB-13 | Demo mode without trained weights        |      5 |
-|       | **Total**                                | **27** |
+| Key | Summary | Epic | Pts | Status |
+| --- | --- | --- | ---: | --- |
+| NIB-16 | App shell, routing, Nibble branding and dark mode | Web frontend | 3 | Done |
+| NIB-17 | Image upload with drag-and-drop and mobile camera | Web frontend | 3 | Done |
+| NIB-18 | Segmentation overlay with opacity slider and legend | Web frontend | 5 | Done |
+| NIB-19 | Results table, total kcal card and calorie donut chart | Web frontend | 5 | Done |
+| NIB-20 | Compare page with three overlays and metrics table | Web frontend | 5 | Done |
+| NIB-21 | History page for recent analyses | Web frontend | 2 | Done |
+| NIB-22 | About page: models, datasets, method, limitations | Web frontend | 2 | Done |
+| | **Total** | | **25** | |
 
-## Tasks
+Acceptance criteria for each story are in the [product backlog](product-backlog.md).
 
-| Story | Task | Est. (h) | Status |
-| --- | --- | ---: | --- |
-| — | Scaffold React + Vite + TS + Tailwind v4, React Router, ESLint/Prettier, Vitest + RTL | 1.5 | Done |
-| — | Branding: bitten-cookie SVG logo, favicon, saffron palette, layout, light/dark toggle | 1.5 | Done |
-| — | Typed API client (`VITE_API_URL`) with friendly error mapping | 1 | Done |
-| NB-07 | Drag and drop + picker with client-side validation and preview | 1.5 | Done |
-| NB-08 | `capture="environment"` camera input, mobile bottom nav | 0.5 | Done |
-| NB-09 | Model radio cards (DeepLabV3+ default), "Advanced" plate diameter | 1 | Done |
-| NB-10 | `<canvas>` compositor: live opacity, highlight-one-class and dim the rest | 2.5 | Done |
-| NB-10 | Legend chips, table rows and donut slices drive the highlight | 1 | Done |
-| NB-11 | Total card, items table, Recharts donut (class colours, tooltip, screen-reader summary) | 2 | Done |
-| NB-11 | "No food spotted" empty state | 0.5 | Done |
-| NB-12 | Collapsible assumptions with the formula | 0.5 | Done |
-| NB-13 | Global demo / server-down notice from `/api/health`, per-result demo banner | 1 | Done |
-| — | Tests: upload component, results table from a mocked response, analyze happy and error paths | 2 | Done |
+## Definition of Done
 
-## Sprint-specific Definition of Done
-
-- The team-wide [Definition of Done](definition-of-done.md).
-- Tried at 390 px (dark) and 1280 px (light) against the real backend, with no console errors.
-- "Taking a bite…" loading state, and friendly messages for a bad file, a server outage and
-  no food detected.
+The team-wide [Definition of Done](definition-of-done.md).
 
 ## Burndown
 
-| Day | Date   | Ideal | Actual |
-| --- | ------ | ----: | -----: |
-| 0   | 26 Nov |    27 |     27 |
-| 1   | 26 Nov |  13.5 |        |
-| 2   | 27 Nov |     0 |        |
+| Point in time | Remaining points |
+| --- | ---: |
+| Sprint start (23 Nov, 23:55) | 25 |
+| Sprint closed (24 Nov, 13:30) | 0 |
+
+Intermediate values were not recorded here. Jira's **Reports → Burndown chart** for this
+sprint has the exact timeline.
 
 ## Review notes
 
-- Demo: _what was shown_
-- Stories accepted: _list_
-- Carried over: _list, with reason_
+_To fill in._

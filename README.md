@@ -280,15 +280,20 @@ assumptions.
 
 ## Agile documentation
 
+**Jira board:** [NIB on Jira](https://riddhimas24cseu0137.atlassian.net/jira/software/projects/NIB/boards/268)
+is the source of truth for the backlog, sprints and burndown. The docs below mirror it.
+
 | Document | Contents |
 | --- | --- |
-| [Product backlog](docs/agile/product-backlog.md) | 25 user stories with acceptance criteria, Fibonacci points and MoSCoW |
-| [Sprint 1](docs/agile/sprint-1.md) | Backend, inference and calorie module |
-| [Sprint 2](docs/agile/sprint-2.md) | Frontend analyze flow and demo mode |
-| [Sprint 3](docs/agile/sprint-3.md) | Compare, history, about, tests, CI, Docker, polish |
-| [Retrospectives](docs/agile/retrospectives.md) | Went well / to improve / action items per sprint |
+| [Product backlog](docs/agile/product-backlog.md) | 6 epics and 34 work items (NIB keys) with acceptance criteria, points and status |
+| [Sprint 1](docs/agile/sprint-1.md) | Backend & calorie engine · 23 Nov · 37 pts |
+| [Sprint 2](docs/agile/sprint-2.md) | Web frontend · 23–24 Nov · 25 pts |
+| [Sprint 3](docs/agile/sprint-3.md) | Model training (Kaggle/Colab) · 24 Nov · 22 pts |
+| [Sprint 4](docs/agile/sprint-4.md) | Fixes, honest results & accounts · 24 Nov · 23 pts |
+| [Sprint 5](docs/agile/sprint-5.md) | Quality, docs & demo · 25 Nov · 12 pts |
+| [Velocity](docs/agile/velocity.md) | Committed vs completed points per sprint, burnup |
+| [Retrospectives](docs/agile/retrospectives.md) | One retrospective per sprint |
 | [Definition of Done](docs/agile/definition-of-done.md) | Quality bar for every story |
-| [Velocity](docs/agile/velocity.md) | Committed vs completed points, burnup |
 
 ## Future work
 
