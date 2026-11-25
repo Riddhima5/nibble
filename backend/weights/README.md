@@ -42,6 +42,7 @@ different settings, change these env vars (see the main README):
 | -------------------------------- | ---------- | ----------------------------------------------- |
 | `NIBBLE_NUM_CLASSES`             | `104`      | FoodSeg103 = 103 foods + background            |
 | `NIBBLE_INPUT_SIZE`              | `256`      | Square training resolution                      |
+| `NIBBLE_DEEPLAB_INPUT_SIZE` (and `_UNET_`, `_ATTENTION_UNET_`) | unset | Per-model training resolution, overrides `NIBBLE_INPUT_SIZE` |
 | `NIBBLE_UNET_BASE_CHANNELS`      | `64`       | Width of the first U-Net block                  |
 | `NIBBLE_UNET_BILINEAR`           | `false`    | Bilinear upsampling instead of transposed conv  |
 | `NIBBLE_ATTENTION_UNET_ENCODER`  | `resnet34` | Any `segmentation_models_pytorch` encoder name  |

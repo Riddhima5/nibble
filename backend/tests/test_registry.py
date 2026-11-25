@@ -137,3 +137,29 @@ def test_render_mask_background_transparent():
     rgba = render_mask(labels, get_food_db())
     assert rgba[0, 0, 3] == 0 and rgba[0, 1, 3] == 255
     assert tuple(rgba[0, 1, :3]) == get_food_db().get(66).rgb
+
+
+def test_per_model_input_size_override(tmp_path):
+    s = Settings(weights_dir=tmp_path, input_size=256, deeplab_input_size=512, warmup=False)
+    assert s.input_size_for("deeplabv3plus") == 512
+    assert s.input_size_for("unet") == s.input_size_for("attention_unet") == 256
+    reg = ModelRegistry(
+        Settings(weights_dir=tmp_path, unet_base_channels=4, deeplab_input_size=512)
+    )
+    assert reg.get("deeplabv3plus").input_size == 512
+    assert reg.get("unet").input_size == 256
+
+
+def test_per_model_input_size_from_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("NIBBLE_DEEPLAB_INPUT_SIZE", "512")
+    assert Settings(weights_dir=tmp_path).input_size_for("deeplabv3plus") == 512
+
+
+def test_trained_model_runs_at_its_own_input_size(tmp_path):
+    model = build_model("unet", 5, unet_base_channels=4)
+    torch.save(model.state_dict(), tmp_path / "unet.pth")
+    reg = ModelRegistry(small_settings(tmp_path, unet_input_size=96))
+    seg = reg.get("unet").segmenter
+    assert isinstance(seg, TorchSegmenter) and seg.input_size == 96
+    _, _, probs = seg.predict(np.zeros((50, 70, 3), np.uint8), PlateDetection(False))
+    assert probs.shape[1:] == (96, 96)

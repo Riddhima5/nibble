@@ -99,7 +99,7 @@ def verify_model(key: str, settings: Settings) -> bool | None:
 
     model.load_state_dict(state, strict=True)
     model.eval()
-    size = settings.input_size
+    size = settings.input_size_for(key)
     with torch.inference_mode():
         out = model(torch.zeros(1, 3, size, size))
     if tuple(out.shape) != (1, settings.num_classes, size, size):
@@ -158,6 +158,9 @@ def main() -> int:
     print(
         f"Settings    : NIBBLE_NUM_CLASSES={settings.num_classes} "
         f"NIBBLE_INPUT_SIZE={settings.input_size} "
+        f"(per model: unet {settings.input_size_for('unet')}, "
+        f"attention_unet {settings.input_size_for('attention_unet')}, "
+        f"deeplabv3plus {settings.input_size_for('deeplabv3plus')}) "
         f"NIBBLE_UNET_BASE_CHANNELS={settings.unet_base_channels} "
         f"NIBBLE_UNET_BILINEAR={str(settings.unet_bilinear).lower()} "
         f"NIBBLE_ATTENTION_UNET_ENCODER={settings.attention_unet_encoder} "

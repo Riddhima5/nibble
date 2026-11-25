@@ -127,6 +127,17 @@ Compare page shows the server's own live timing once you've used it.
 3. Start the backend. `GET /api/health` should show `"demo_mode": false` for the trained
    models.
 
+### Trained one model at a different size?
+
+If you retrain a single model at another `INPUT_SIZE` (e.g. DeepLabV3+ at 512), set only that
+model's size so the others keep 256. Put this in `backend/.env`:
+
+```
+NIBBLE_DEEPLAB_INPUT_SIZE=512
+```
+
+(`NIBBLE_UNET_INPUT_SIZE` and `NIBBLE_ATTENTION_UNET_INPUT_SIZE` work the same way.)
+
 ### Backend settings for these weights
 
 The notebook trains with the **backend defaults**, so no environment variables are needed:

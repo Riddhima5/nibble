@@ -172,6 +172,7 @@ Backend settings come from environment variables (or `backend/.env`):
 | `NIBBLE_WEIGHTS_DIR` | `backend/weights` | Checkpoints and `metrics.json` |
 | `NIBBLE_NUM_CLASSES` | `104` | FoodSeg103 (103 foods + background) |
 | `NIBBLE_INPUT_SIZE` | `256` | Square training resolution (matches the training notebook) |
+| `NIBBLE_UNET_INPUT_SIZE` / `NIBBLE_ATTENTION_UNET_INPUT_SIZE` / `NIBBLE_DEEPLAB_INPUT_SIZE` | unset | Per-model override, for a model retrained at another size (e.g. `NIBBLE_DEEPLAB_INPUT_SIZE=512`) |
 | `NIBBLE_UNET_BASE_CHANNELS` | `64` | Width of the first U-Net block |
 | `NIBBLE_UNET_BILINEAR` | `false` | Bilinear upsampling in U-Net |
 | `NIBBLE_ATTENTION_UNET_ENCODER` | `resnet34` | smp encoder for Attention U-Net |

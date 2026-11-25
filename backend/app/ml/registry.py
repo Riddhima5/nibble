@@ -249,7 +249,7 @@ class ModelRegistry:
                 logger.warning("[%s] %s", key, demo_reason)
 
         if demo_reason is None:
-            segmenter = TorchSegmenter(model, s.input_size, self.device)
+            segmenter = TorchSegmenter(model, s.input_size_for(key), self.device)
             logger.info("[%s] loaded %s on %s", key, weights_path.name, self.device)
         else:
             segmenter = DemoSegmenter(DEMO_CONFIGS[key])
@@ -261,7 +261,7 @@ class ModelRegistry:
             name=info["name"],
             description=info["description"],
             params=count_params(model),
-            input_size=s.input_size,
+            input_size=s.input_size_for(key),
             weights_path=weights_path,
             demo_mode=demo_reason is not None,
             demo_reason=demo_reason,

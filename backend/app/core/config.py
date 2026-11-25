@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # Model / training configuration. Must match how the checkpoints were trained.
     num_classes: int = 104  # FoodSeg103: 103 foods + background (id 0)
     input_size: int = 256  # square side the models were trained on (training notebook: 256)
+    # Optional per-model overrides, for models retrained at a different size (e.g.
+    # NIBBLE_DEEPLAB_INPUT_SIZE=512). Unset = use input_size.
+    unet_input_size: int | None = None
+    attention_unet_input_size: int | None = None
+    deeplab_input_size: int | None = None
     unet_base_channels: int = 64
     unet_bilinear: bool = False
     attention_unet_encoder: str = "resnet34"
@@ -43,6 +48,15 @@ class Settings(BaseSettings):
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080"
     )
+
+    def input_size_for(self, model_key: str) -> int:
+        """Training resolution of one model (its override, or the shared input_size)."""
+        override = {
+            "unet": self.unet_input_size,
+            "attention_unet": self.attention_unet_input_size,
+            "deeplabv3plus": self.deeplab_input_size,
+        }.get(model_key)
+        return override or self.input_size
 
     @property
     def cors_origin_list(self) -> list[str]:
