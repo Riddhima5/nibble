@@ -107,8 +107,8 @@ import importlib.util, importlib.metadata, os, subprocess, sys, time
 
 os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")  # silence the version check
 IN_KAGGLE = os.path.exists("/kaggle/working")
-try:
-    IN_COLAB = importlib.util.find_spec("google.colab") is not None
+try:  # Kaggle images also ship the google.colab package, so check Kaggle first
+    IN_COLAB = not IN_KAGGLE and importlib.util.find_spec("google.colab") is not None
 except ModuleNotFoundError:
     IN_COLAB = False
 
@@ -684,6 +684,13 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(p, p.name)
 print(f"Saved {zip_path} ({zip_path.stat().st_size / 1e6:.0f} MB)")
 
+SIZE_VAR = {"unet": "NIBBLE_UNET_INPUT_SIZE", "attention_unet": "NIBBLE_ATTENTION_UNET_INPUT_SIZE",
+            "deeplabv3plus": "NIBBLE_DEEPLAB_INPUT_SIZE"}[MODEL_KEY]
+SIZE_HINT = (
+    "Backend settings: none needed (256 px is the backend default)." if INPUT_SIZE == 256 else
+    f"Backend setting needed: add this line to Nibble's backend/.env\\n  {SIZE_VAR}={INPUT_SIZE}"
+)
+
 print(f\"\"\"
 ================ DONE: {MODEL_KEY} ================
 test mIoU {test_miou:.4f} | pixel acc {test_acc:.4f} | {AVG_MS:.1f} ms/image | {N_PARAMS / 1e6:.1f}M params
@@ -692,9 +699,7 @@ Next steps:
   1. Download {zip_path.name}
   2. Copy {MODEL_KEY}.pth and metrics_{MODEL_KEY}.json into Nibble's backend/weights/
   3. Run:  python scripts/verify_weights.py
-Backend settings for these weights (they are the backend defaults):
-  NIBBLE_INPUT_SIZE={INPUT_SIZE}  NIBBLE_NUM_CLASSES={NUM_CLASSES}  NIBBLE_UNET_BASE_CHANNELS={UNET_BASE_CHANNELS}
-  NIBBLE_UNET_BILINEAR={str(UNET_BILINEAR).lower()}  NIBBLE_ATTENTION_UNET_ENCODER={ENCODER}  NIBBLE_DEEPLAB_ENCODER={ENCODER}
+{SIZE_HINT}
 \"\"\")
 
 if IN_COLAB and not COLAB_SAVE_TO_DRIVE:
