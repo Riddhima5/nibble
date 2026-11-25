@@ -61,6 +61,19 @@ nibble/
 
 ## Getting started
 
+### Quick start: one command (recommended)
+
+After the one-time setup below (Option B), start everything from the `Nibble` folder with:
+
+```bash
+python run.py
+```
+
+On Windows you can also just **double-click `start.bat`**. This starts the API and the
+website together, waits until both are ready, and opens http://localhost:5173. Press
+**Ctrl+C** (or close the window) to stop both. Use `python run.py --no-browser` if you don't
+want a browser tab.
+
 ### Option A: Docker (one command)
 
 ```bash
@@ -91,7 +104,7 @@ uvicorn app.main:app --reload --port 8000
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local              # VITE_API_URL=http://localhost:8000
+cp .env.example .env.local              # optional: VITE_API_URL=http://127.0.0.1:8000
 npm run dev                              # http://localhost:5173
 ```
 
@@ -175,8 +188,9 @@ Backend settings come from environment variables (or `backend/.env`):
 | `NIBBLE_WARMUP` | `true` | Run one dummy inference per model at startup |
 | `NIBBLE_CORS_ORIGINS` | `http://localhost:5173,…` | Comma-separated allowed origins |
 
-Frontend: `VITE_API_URL` (default `http://localhost:8000`) is the API base URL, set at build
-time.
+Frontend: `VITE_API_URL` (default `http://127.0.0.1:8000`) is the API base URL, set at build
+time. It uses `127.0.0.1` rather than `localhost` because on Windows `localhost` tries IPv6
+(`::1`) first, which the API doesn't listen on, adding about 2 s to every request.
 
 ## API reference
 
