@@ -10,11 +10,13 @@ export function useImageFile() {
   const [picked, setPicked] = useState<Picked | null>(null);
   const urlRef = useRef<string | null>(null);
 
-  const setFile = useCallback((file: File | null) => {
+  /** Set the photo; returns its preview URL (null when cleared). */
+  const setFile = useCallback((file: File | null): string | null => {
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     const url = file ? URL.createObjectURL(file) : null;
     urlRef.current = url;
     setPicked(file && url ? { file, url } : null);
+    return url;
   }, []);
 
   useEffect(

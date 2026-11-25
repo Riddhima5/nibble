@@ -3,11 +3,15 @@ import type { AnalysisView, FoodItem, PredictResponse } from "../types/api";
 import { base64Png, downscale } from "./image";
 import { summarize } from "./uncertainty";
 
-export function toView(response: PredictResponse, imageSrc: string): AnalysisView {
+export function toView(
+  response: PredictResponse,
+  imageSrc: string,
+  sample?: { id: string; label: string },
+): AnalysisView {
   // The overlay PNG is not kept: the UI recomposes it from photo + mask on a canvas.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { mask_png_base64, overlay_png_base64, ...result } = response;
-  return { imageSrc, maskSrc: base64Png(mask_png_base64), result };
+  return { imageSrc, maskSrc: base64Png(mask_png_base64), result, ...(sample ? { sample } : {}) };
 }
 
 const HISTORY_SIDE = 480;
@@ -37,6 +41,7 @@ export async function toHistoryEntry(view: AnalysisView): Promise<HistoryEntry> 
     imageSrc,
     maskSrc,
     result: view.result,
+    ...(view.sample ? { sample: view.sample } : {}),
   };
 }
 

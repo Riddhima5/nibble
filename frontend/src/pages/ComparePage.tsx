@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { compare, friendlyError, getModels } from "../api/client";
 import { DemoBanner } from "../components/DemoBanner";
+import { DemoPicker, SampleBadge } from "../components/DemoPicker";
 import { MaskCanvas } from "../components/MaskCanvas";
 import { MetricsPanel } from "../components/MetricsPanel";
 import { ErrorNotice, Spinner } from "../components/Spinner";
 import { UploadDropzone } from "../components/UploadDropzone";
 import { useImageFile } from "../hooks/useImageFile";
 import { toView } from "../lib/analysis";
+import { fetchDemoFile, preloadDemoImages, SAMPLE_BADGE, type DemoSample } from "../lib/demo";
 import { capitalize, fmtInt } from "../lib/format";
 import { isUncertain, summarize } from "../lib/uncertainty";
 import { CoverageNote, UncertainTag } from "../components/results";
@@ -84,6 +86,7 @@ function CompareCard({ view }: { view: AnalysisView }) {
 export function ComparePage() {
   const { file, previewUrl, setFile } = useImageFile();
   const [views, setViews] = useState<AnalysisView[] | null>(null);
+  const [sample, setSample] = useState<DemoSample | null>(null);
   const [models, setModels] = useState<ModelsResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,20 +107,43 @@ export function ComparePage() {
     };
   }, [loadModels]);
 
+  useEffect(() => preloadDemoImages(), []);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!file || !previewUrl) {
       setError("Pick a photo first, then we'll run all three models on it.");
       return;
     }
+    await runCompare(file, previewUrl, sample);
+  }
+
+  /** Load a sample photo and run all three models on it straight away (live). */
+  async function onDemo(picked: DemoSample) {
+    setError(null);
+    setLoading(true);
+    try {
+      const demoFile = await fetchDemoFile(picked);
+      const url = setFile(demoFile);
+      setViews(null);
+      setSample(picked);
+      if (url) await runCompare(demoFile, url, picked);
+    } catch {
+      setError("Couldn't load that sample photo. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  async function runCompare(photo: File, imageSrc: string, from: DemoSample | null) {
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     setLoading(true);
     setError(null);
     try {
-      const res = await compare(file, undefined, ctrl.signal);
-      setViews(res.results.map((r) => toView(r, previewUrl)));
+      const res = await compare(photo, undefined, ctrl.signal);
+      const tag = from ? { id: from.id, label: from.label } : undefined;
+      setViews(res.results.map((r) => toView(r, imageSrc, tag)));
       loadModels(); // refresh live inference averages
     } catch (err) {
       if (!ctrl.signal.aborted) setError(friendlyError(err));
@@ -141,12 +167,14 @@ export function ComparePage() {
           previewUrl={previewUrl}
           onFile={(f) => {
             setFile(f);
+            setSample(null);
             setViews(null);
             setError(null);
           }}
           onError={setError}
           disabled={loading}
         />
+        <DemoPicker onPick={onDemo} disabled={loading} />
         {error && <ErrorNotice message={error} onDismiss={() => setError(null)} />}
         <div className="flex justify-center">
           <button type="submit" className="btn-primary min-w-56 text-lg" disabled={loading}>
@@ -165,6 +193,7 @@ export function ComparePage() {
 
       {views && (
         <section aria-label="Comparison results" className="space-y-4">
+          {views[0]?.sample && <SampleBadge text={`${SAMPLE_BADGE}: ${views[0].sample.label}`} />}
           {views.some((v) => v.result.demo_mode) && <DemoBanner compact />}
           <div className="grid gap-5 md:grid-cols-3">
             {views.map((v) => (

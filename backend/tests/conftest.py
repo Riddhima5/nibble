@@ -16,8 +16,10 @@ os.environ["NIBBLE_DEVICE"] = "cpu"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.config import get_settings  # noqa: E402
+from app.core.config import Settings, get_settings  # noqa: E402
 
+# Tests must not depend on a developer's local backend/.env (e.g. NIBBLE_DEEPLAB_INPUT_SIZE).
+Settings.model_config["env_file"] = None
 get_settings.cache_clear()
 
 from app.main import app  # noqa: E402

@@ -141,7 +141,7 @@ describe("ResultsView", () => {
     expect(riceRow).toHaveAttribute("data-removed", "true");
     expect(within(riceRow).getByText("not food")).toBeInTheDocument();
     expect(screen.getByTestId("total-kcal")).toHaveTextContent("69");
-  });
+  }, 20_000); // many interactions on a ~105-option list
 
   it("reports label changes so they can be saved", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse(FOODS));

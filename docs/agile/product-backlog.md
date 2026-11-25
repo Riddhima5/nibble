@@ -56,10 +56,14 @@ Jira is the source of truth. Statuses below are as of **24 Nov 2026**.
 | NIB-37 | Task | Agile documentation: burndown, velocity, retrospectives | NIB-6 | 3 | High | S5 | To Do |
 | NIB-38 | Task | README, screenshots and results write-up | NIB-6 | 2 | Medium | S5 | To Do |
 | NIB-39 | Task | Demo preparation and rehearsal | NIB-6 | 2 | High | S5 | To Do |
+| _new_¹ | Story | "Try a demo" with sample photos from the FoodSeg103 test set | NIB-3 | 3 | High | S5 | In Progress |
 | NIB-40 | Story | Fine-tune on an Indian food segmentation dataset (future) | NIB-4 | 13 | Low | – | To Do |
 
 **Planned across sprints:** 119 points (S1 37 · S2 25 · S3 22 · S4 23 · S5 12).
 **Not in a sprint:** NIB-40 (13 points). It is a product backlog item for a later release.
+
+¹ Added during Sprint 5 (25 Nov 2026) and not yet on the Jira board. Create it in Jira under
+epic NIB-3 and replace "_new_" with its key. It adds 3 points to Sprint 5 (12 → 15).
 
 ---
 
@@ -177,6 +181,21 @@ present the evaluation.*
 *As a user I want to see my last analyses so that I can revisit them.*
 - Last 20 analyses stored locally with thumbnail, date, model, total kcal
 - Click to reopen; clear button
+
+**_new_¹ "Try a demo" with sample photos from the FoodSeg103 test set** (3, Sprint 5)
+*As a presenter (or a first-time visitor without a food photo to hand) I want to try Nibble on
+good sample photos in one click so that I can see what it does without hunting for an image.*
+- The 4 sample photos come from the FoodSeg103 **test** split (never seen in training), picked
+  by `backend/scripts/pick_demo_images.py`, which scores each image by per-image mIoU of the
+  best model against its ground truth and prefers clear photos with 2–5 foods
+- "Try a demo" next to the upload area shows the 4 photos as labelled thumbnails; normal
+  upload is unchanged
+- Clicking a thumbnail runs it **live** through the normal /api/predict call with the selected
+  model (no cached or precomputed results)
+- The result shows the badge "Sample photo from the FoodSeg103 test set"
+- The same thumbnails on the Compare page compare all three models in one click
+- The sample images are preloaded in the browser; the models are warmed up at startup
+- Vitest covers the button, the thumbnails, live calls and the badge
 
 **NIB-22 About page: models, datasets, method, limitations** (2)
 *As a reviewer I want an explanation of how Nibble works so that I can understand its method

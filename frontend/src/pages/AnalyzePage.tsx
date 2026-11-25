@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "rea
 import { useSearchParams } from "react-router-dom";
 import { friendlyError, getModels, predict } from "../api/client";
 import { LogoMark } from "../components/Logo";
+import { DemoPicker } from "../components/DemoPicker";
 import { ModelSelector } from "../components/ModelSelector";
 import { ResultsView } from "../components/ResultsView";
 import { ErrorNotice, Spinner } from "../components/Spinner";
@@ -9,6 +10,7 @@ import { UploadDropzone } from "../components/UploadDropzone";
 import { useHistory } from "../hooks/useHistory";
 import { useImageFile } from "../hooks/useImageFile";
 import { toHistoryEntry, toView, withItems } from "../lib/analysis";
+import { fetchDemoFile, preloadDemoImages, type DemoSample } from "../lib/demo";
 import { parsePlateCm } from "../lib/format";
 import type { AnalysisView, FoodItem, ModelKey } from "../types/api";
 
@@ -21,6 +23,8 @@ export function AnalyzePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<AnalysisView | null>(null);
+  // The demo sample currently loaded as the photo (null for the user's own photo).
+  const [sample, setSample] = useState<DemoSample | null>(null);
   const [runId, setRunId] = useState(0); // remounts ResultsView so its UI state resets
   const [searchParams, setSearchParams] = useSearchParams();
   const history = useHistory();
@@ -38,13 +42,19 @@ export function AnalyzePage() {
   const reopened = useMemo<AnalysisView | null>(() => {
     const entry = entryId ? getEntry(entryId) : undefined;
     return entry
-      ? { imageSrc: entry.imageSrc, maskSrc: entry.maskSrc, result: entry.result }
+      ? {
+          imageSrc: entry.imageSrc,
+          maskSrc: entry.maskSrc,
+          result: entry.result,
+          ...(entry.sample ? { sample: entry.sample } : {}),
+        }
       : null;
   }, [entryId, getEntry]);
   const shownView = view ?? reopened;
   const missingEntry = Boolean(entryId) && !reopened && !view;
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => preloadDemoImages(), []);
 
   // Default to the trained model with the best test mIoU, unless the user already chose one.
   useEffect(() => {
@@ -73,9 +83,30 @@ export function AnalyzePage() {
       setError("Pick a photo first. Drag one in, choose a file or use your camera.");
       return;
     }
+    await runAnalysis(file, previewUrl, sample);
+  }
+
+  /** Load a sample photo and analyse it straight away (live, through /api/predict). */
+  async function onDemo(picked: DemoSample) {
+    setError(null);
+    setLoading(true);
+    try {
+      const demoFile = await fetchDemoFile(picked);
+      const url = setFile(demoFile);
+      setView(null); // the old result's photo URL has just been revoked
+      setSample(picked);
+      if (url) await runAnalysis(demoFile, url, picked);
+    } catch {
+      setError("Couldn't load that sample photo. Please try again.");
+      setLoading(false);
+    }
+  }
+
+  async function runAnalysis(photo: File, imageSrc: string, from: DemoSample | null) {
     const plate = parsePlateCm(plateCm);
     if (plate === "invalid") {
       setError("Plate diameter should be between 10 and 60 cm.");
+      setLoading(false);
       return;
     }
     abortRef.current?.abort();
@@ -84,8 +115,12 @@ export function AnalyzePage() {
     setLoading(true);
     setError(null);
     try {
-      const response = await predict(file, model, plate, ctrl.signal);
-      const next = toView(response, previewUrl);
+      const response = await predict(photo, model, plate, ctrl.signal);
+      const next = toView(
+        response,
+        imageSrc,
+        from ? { id: from.id, label: from.label } : undefined,
+      );
       setView(next);
       setRunId((r) => r + 1);
       if (entryId) setSearchParams({}, { replace: true });
@@ -132,12 +167,15 @@ export function AnalyzePage() {
           previewUrl={previewUrl}
           onFile={(f) => {
             setFile(f);
+            setSample(null);
             setView(null); // the old result's photo URL is about to be revoked
             setError(null);
           }}
           onError={setError}
           disabled={loading}
         />
+
+        <DemoPicker onPick={onDemo} disabled={loading} />
 
         <ModelSelector
           value={model}

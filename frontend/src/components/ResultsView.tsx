@@ -4,6 +4,8 @@ import { itemKey, relabel, type LabelChoice } from "../lib/labels";
 import { summarize } from "../lib/uncertainty";
 import { MODEL_LABELS, type AnalysisView, type FoodInfo, type FoodItem } from "../types/api";
 import { DemoBanner } from "./DemoBanner";
+import { SampleBadge } from "./DemoPicker";
+import { SAMPLE_BADGE } from "../lib/demo";
 import { MaskCanvas } from "./MaskCanvas";
 import { Assumptions, CoverageNote, ItemsTable, Legend, TotalCard } from "./results";
 
@@ -70,6 +72,8 @@ export function ResultsView({ view, onItemsChange }: ResultsViewProps) {
           {result.plate_detected ? "plate detected" : "no plate detected"}
         </p>
       </div>
+
+      {view.sample && <SampleBadge text={`${SAMPLE_BADGE}: ${view.sample.label}`} />}
 
       {result.demo_mode && <DemoBanner />}
 

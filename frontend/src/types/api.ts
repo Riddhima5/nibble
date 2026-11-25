@@ -121,4 +121,6 @@ export interface AnalysisView {
   imageSrc: string; // data URL or object URL of the photo
   maskSrc: string; // data URL of the RGBA class mask
   result: Omit<PredictResponse, "mask_png_base64" | "overlay_png_base64">;
+  /** Set when the photo is one of the built-in demo samples. */
+  sample?: { id: string; label: string };
 }

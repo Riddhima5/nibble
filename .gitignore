@@ -27,3 +27,4 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+backend/demo_candidates/
