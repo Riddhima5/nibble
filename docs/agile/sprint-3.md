@@ -36,6 +36,10 @@ Test results on the official FoodSeg103 test split (2,135 images), from
 | Attention U-Net (ResNet34) | 10.6 % | 68.9 % |
 | DeepLabV3+ (ResNet34) | 21.0 % | 73.2 % |
 
+**Later update (25 Nov 2026):** DeepLabV3+ was retrained on Kaggle for 40 epochs at 512 px
+(3 h 21 min on a T4). It reached **29.9 % mIoU / 76.0 % pixel accuracy**, and it replaced the
+Sprint 3 model in the app.
+
 ## Definition of Done
 
 The team-wide [Definition of Done](definition-of-done.md).

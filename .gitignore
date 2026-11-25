@@ -13,6 +13,7 @@ htmlcov/
 backend/weights/*.pth
 backend/weights/*.pt
 backend/weights/*.ckpt
+backend/weights/*.bak
 
 # Node
 node_modules/

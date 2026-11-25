@@ -63,14 +63,18 @@ Use photos where the model does well for 1 and 3, chosen from the FoodSeg103 *te
 1. **Compare** tab → upload → **Compare all three**.
 2. Scroll to the metrics table:
 
-   | Model | mIoU | Pixel accuracy |
-   | --- | ---: | ---: |
-   | U-Net (from scratch) | 6.4 % | 62.5 % |
-   | Attention U-Net (ResNet34) | 10.6 % | 68.9 % |
-   | **DeepLabV3+ (ResNet34)** | **21.0 %** | **73.2 %** |
+   | Model | Training | mIoU | Pixel accuracy |
+   | --- | --- | ---: | ---: |
+   | U-Net (from scratch) | 15 ep, 256 px | 6.4 % | 62.5 % |
+   | Attention U-Net (ResNet34) | 10 ep, 256 px | 10.6 % | 68.9 % |
+   | DeepLabV3+ (ResNet34) | 10 ep, 256 px | 21.0 % | 73.2 % |
+   | **DeepLabV3+, retrained** | **40 ep, 512 px** | **29.9 %** | **76.0 %** |
 
-   > "Same data, same budget: the pretrained encoder roughly doubles mIoU, and DeepLabV3+'s
-   > multi-scale context doubles it again — while also being the smallest and fastest."
+   > "First a fair comparison with the same data and budget: the pretrained encoder roughly
+   > doubles mIoU, and DeepLabV3+'s multi-scale context doubles it again — while being the
+   > smallest model. So we put our remaining GPU time into the winner: 40 epochs at 512
+   > pixels took it from 21 to 30 percent mIoU. That retrained model is what the app uses —
+   > which is also why it has the bigger training budget on this page."
 
 ### 3:30 – 4:15 · How we worked (Jira)
 Switch to the Jira board.
@@ -94,7 +98,8 @@ Analyze the thali or flat-lay, then show **About → Limitations**.
 
 | Question | Answer |
 | --- | --- |
-| Why is mIoU only 21 %? | Short training on a free GPU (10–15 epochs at 256 px) and 103 classes, many of them rare. Published FoodSeg103 models train much longer at higher resolution. |
+| Why is mIoU only 30 %? | 103 classes, many of them rare, and a free GPU: 40 epochs at 512 px in about 3.5 hours. Published FoodSeg103 models train far longer with larger backbones. Going from 256 px / 10 epochs to 512 px / 40 epochs already raised it from 21 % to 30 %. |
+| Isn't the comparison unfair now? | The fair comparison is the first three rows (same budget), and DeepLabV3+ won it. Only the winner was retrained, because GPU time was limited. |
 | Why three models? | To compare a from-scratch baseline, the effect of a pretrained encoder with attention gates, and multi-scale context (ASPP). |
 | How accurate are the calories? | Rough. Area comes from a single 2D photo; thickness and density are per-food typical values; oil and sauces are invisible. Every assumption is shown in the app. |
 | What if there's no plate? | It assumes the photo is about 35 cm wide and says so. Implausible portions are capped per food and at 2,000 kcal per photo. |

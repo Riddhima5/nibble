@@ -255,9 +255,11 @@ export function AboutPage() {
             Asian dishes, so curries, dals, rotis and other Indian dishes are often mislabelled.
           </li>
           <li>
-            <strong>Short training (10–15 epochs at 256px).</strong> The models were trained quickly
-            on a free GPU, so their accuracy is well below published FoodSeg103 results. Items the
-            model is less than 30% sure about are marked "uncertain" and left out of the total.
+            <strong>Short training.</strong> U-Net and Attention U-Net were trained for 10–15 epochs
+            at 256px on a free GPU; DeepLabV3+ was retrained for 40 epochs at 512px (test mIoU
+            29.9%). All are well below published FoodSeg103 results. Items the model is less than
+            30% sure about are marked "uncertain" and left out of the total, and you can correct any
+            label.
           </li>
           <li>
             A single 2D photo can't see depth. Thickness is a per-food guess, so heaped or stacked

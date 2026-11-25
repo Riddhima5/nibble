@@ -277,10 +277,12 @@ assumptions.
 - **Limited Indian food coverage.** FoodSeg103 covers mostly Western and East Asian dishes, so
   Indian dishes (curries, dal, roti, biryani…) are often mislabelled. The UI says so under
   every result.
-- **Short training (10–15 epochs at 256px).** The models were trained on a free Kaggle/Colab
-  GPU in under an hour each (test mIoU 6–21 %), far below published FoodSeg103 results.
-  Items with confidence below 30 % are shown as "uncertain" and left out of the total by
-  default (a toggle includes them).
+- **Short training.** U-Net and Attention U-Net had 10–15 epochs at 256 px on a free GPU
+  (test mIoU 6–11 %). DeepLabV3+ was retrained for 40 epochs at 512 px (29.9 %). All are
+  well below published FoodSeg103 results, and photos unlike the dataset (e.g. a packed
+  flat-lay of raw produce) still get many wrong labels. Items with confidence below 30 %
+  are shown as "uncertain" and left out of the total by default, and any label can be
+  corrected in the results table.
 - One 2D photo has no depth, so thickness is a per-food guess. Heaped, stacked or hidden food
   is under- or over-counted.
 - Oil, ghee, butter, sugar and dressings are largely invisible but calorie-dense.
@@ -292,6 +294,22 @@ assumptions.
 - **Demo mode** guesses foods from colour clusters (k-means in LAB space), so it is
   illustrative only.
 - Nibble is not medical or dietary advice.
+
+## Results
+
+Test set: the official FoodSeg103 test split (2,135 images the models never trained on).
+
+| Model | Training | Test mIoU | Pixel accuracy | Params |
+| --- | --- | ---: | ---: | ---: |
+| U-Net (from scratch) | 15 epochs, 256 px | 6.4 % | 62.5 % | 31.0M |
+| Attention U-Net (ResNet34) | 10 epochs, 256 px | 10.6 % | 68.9 % | 24.6M |
+| DeepLabV3+ (ResNet34) | 10 epochs, 256 px | 21.0 % | 73.2 % | 22.5M |
+| **DeepLabV3+ (ResNet34), retrained** | **40 epochs, 512 px** | **29.9 %** | **76.0 %** | 22.5M |
+
+The first three rows are a like-for-like comparison: same data and a similar budget.
+DeepLabV3+ won it, so it was then retrained for longer at a higher resolution. That retrained
+model is the one Nibble uses (`NIBBLE_DEEPLAB_INPUT_SIZE=512`). On the Compare page it
+therefore has a bigger training budget than the other two.
 
 ## Agile documentation
 
