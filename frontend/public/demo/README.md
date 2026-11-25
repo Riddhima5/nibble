@@ -11,6 +11,9 @@ best model (DeepLabV3+, 512 px) by per-image mIoU against the ground-truth masks
 | demo2.jpg | Pork & carrots | 364 | pork, carrot | 0.96 |
 | demo3.jpg | Chicken & rice | 5 | chicken duck, rice | 0.94 |
 | demo4.jpg | Meatloaf, mash & corn | 64 | steak, corn, potato, cilantro mint | 0.94 |
+| demo5.jpg | Chicken & carrots | 8 | chicken duck, carrot | 0.96 |
+| demo6.jpg | Steak, corn & muffin | 119 | cake, steak, corn | 0.96 |
+| demo7.jpg | Ribs, beans & corn | 214 | soy, pork, corn | 0.95 |
 
 FoodSeg103 images are used for research and education. Credit: Wu et al., *A Large-Scale
 Benchmark for Food Image Segmentation* (ACM MM 2021).

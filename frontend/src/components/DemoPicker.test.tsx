@@ -38,7 +38,7 @@ const calls = (fetchMock: ReturnType<typeof mockApi>, end: string) =>
   fetchMock.mock.calls.filter(([u]) => String(u).endsWith(end));
 
 describe("DemoPicker", () => {
-  it("reveals the four sample photos with labels when 'Try a demo' is clicked", async () => {
+  it("reveals every sample photo with its label when 'Try a demo' is clicked", async () => {
     const onPick = vi.fn();
     render(<DemoPicker onPick={onPick} />);
     const button = screen.getByRole("button", { name: /try a demo/i });
@@ -49,7 +49,8 @@ describe("DemoPicker", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
     const list = screen.getByRole("list", { name: /sample photos/i });
     const thumbs = within(list).getAllByRole("button");
-    expect(thumbs).toHaveLength(4);
+    expect(thumbs).toHaveLength(DEMO_SAMPLES.length);
+    expect(DEMO_SAMPLES).toHaveLength(7);
     DEMO_SAMPLES.forEach((s, i) => {
       expect(thumbs[i]).toHaveTextContent(s.label);
       expect(within(thumbs[i]).getByRole("img")).toHaveAttribute("src", s.src);

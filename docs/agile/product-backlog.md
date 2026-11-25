@@ -185,10 +185,10 @@ present the evaluation.*
 **_new_¹ "Try a demo" with sample photos from the FoodSeg103 test set** (3, Sprint 5)
 *As a presenter (or a first-time visitor without a food photo to hand) I want to try Nibble on
 good sample photos in one click so that I can see what it does without hunting for an image.*
-- The 4 sample photos come from the FoodSeg103 **test** split (never seen in training), picked
+- The 7 sample photos come from the FoodSeg103 **test** split (never seen in training), picked
   by `backend/scripts/pick_demo_images.py`, which scores each image by per-image mIoU of the
   best model against its ground truth and prefers clear photos with 2–5 foods
-- "Try a demo" next to the upload area shows the 4 photos as labelled thumbnails; normal
+- "Try a demo" next to the upload area shows the 7 photos as labelled thumbnails; normal
   upload is unchanged
 - Clicking a thumbnail runs it **live** through the normal /api/predict call with the selected
   model (no cached or precomputed results)
