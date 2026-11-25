@@ -27,6 +27,40 @@ export interface FoodItem {
   portion_basis?: "area" | "serving";
   /** true if the portion was limited by a per-item or per-photo cap */
   capped?: boolean;
+  /** average probability of this label over the item's pixels */
+  label_probability?: number;
+  /** the best alternative is nearly as likely as this label */
+  ambiguous?: boolean;
+  /** other foods the model considered for the same pixels, most likely first */
+  alternatives?: AlternativeLabel[];
+  /** set in the browser when the user changes or removes the label */
+  user_label?: "corrected" | "removed";
+  /** the model's original prediction, kept when the user changes the label */
+  original?: FoodItem;
+}
+
+export interface AlternativeLabel {
+  class_id: number;
+  name: string;
+  category: string;
+  probability: number;
+  est_grams: number;
+  kcal_per_100g: number;
+  est_kcal: number;
+  portion_basis?: "area" | "serving";
+  capped?: boolean;
+}
+
+/** One row of the nutrition table (GET /api/foods). */
+export interface FoodInfo {
+  class_id: number;
+  name: string;
+  category: string;
+  kcal_per_100g: number;
+  avg_thickness_cm: number;
+  density_g_per_cm3: number;
+  serving_g: number | null;
+  max_grams: number;
 }
 
 export interface PredictResponse {

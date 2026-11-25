@@ -1,11 +1,18 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
+import { clearFoodsCache } from "../api/client";
+
+// No real network in tests: a test that needs the API mocks fetch itself.
+beforeEach(() => {
+  vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network disabled in tests"));
+});
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  clearFoodsCache();
 });
 
 // jsdom has no canvas implementation or object URLs; stub just enough for components.

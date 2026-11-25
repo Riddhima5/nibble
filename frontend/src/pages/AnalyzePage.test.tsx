@@ -6,6 +6,7 @@ import { ResultsView } from "../components/ResultsView";
 import { toView } from "../lib/analysis";
 import { imageFile, jsonResponse, mockPrediction } from "../test/fixtures";
 import type { ModelKey } from "../types/api";
+import { FOODS } from "../lib/labels.test";
 import { AnalyzePage } from "./AnalyzePage";
 
 function renderPage() {
@@ -27,6 +28,7 @@ function mockApi({
       return jsonResponse({ models: [], metrics_source: null, recommended_model: recommended });
     }
     if (url.endsWith("/api/predict")) return predict();
+    if (url.endsWith("/api/foods")) return jsonResponse(FOODS);
     throw new Error(`unexpected ${url}`);
   });
 }
@@ -91,6 +93,67 @@ describe("ResultsView", () => {
           "Results on Indian dishes may be inaccurate.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("lets the user correct a label, which updates grams, kcal and the total", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse(FOODS));
+    const prediction = mockPrediction();
+    prediction.items[0] = {
+      ...prediction.items[0],
+      ambiguous: true,
+      label_probability: 0.32,
+      alternatives: [
+        {
+          class_id: 70,
+          name: "potato",
+          category: "vegetable",
+          probability: 0.23,
+          est_grams: 140,
+          kcal_per_100g: 87,
+          est_kcal: 122,
+        },
+      ],
+    };
+    render(<ResultsView view={toView(prediction, "blob:photo")} />);
+
+    const riceRow = screen.getByRole("row", { name: /rice/i });
+    expect(within(riceRow).getByText("check label")).toBeInTheDocument();
+    const select = within(riceRow).getByRole("combobox", { name: /model said rice/i });
+    expect(within(select).getByRole("option", { name: "Rice (32%)" })).toBeInTheDocument();
+    expect(within(select).getByRole("option", { name: "Potato (23%)" })).toBeInTheDocument();
+    expect(screen.getByTestId("total-kcal")).toHaveTextContent("303"); // 234 + 69
+
+    // a suggested alternative: the server's numbers are used
+    await userEvent.selectOptions(select, "70");
+    expect(within(riceRow).getByText(/changed from rice/i)).toBeInTheDocument();
+    expect(within(riceRow).queryByText("check label")).not.toBeInTheDocument();
+    expect(riceRow).toHaveTextContent("~140 g");
+    expect(screen.getByTestId("total-kcal")).toHaveTextContent("191"); // 122 + 69
+    expect(screen.getByRole("button", { name: "Potato" })).toBeInTheDocument(); // legend
+
+    // any other food (loaded from /api/foods): portion recomputed in the browser
+    await within(select).findByRole("option", { name: "Sausage" });
+    await userEvent.selectOptions(select, "49");
+    expect(riceRow).toHaveTextContent("Sausage");
+
+    // not food: removed from the total
+    await userEvent.selectOptions(select, "remove");
+    expect(riceRow).toHaveAttribute("data-removed", "true");
+    expect(within(riceRow).getByText("not food")).toBeInTheDocument();
+    expect(screen.getByTestId("total-kcal")).toHaveTextContent("69");
+  });
+
+  it("reports label changes so they can be saved", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse(FOODS));
+    const onItemsChange = vi.fn();
+    render(
+      <ResultsView view={toView(mockPrediction(), "blob:photo")} onItemsChange={onItemsChange} />,
+    );
+    const select = within(screen.getByRole("row", { name: /sauce/i })).getByRole("combobox");
+    await userEvent.selectOptions(select, "remove");
+    expect(onItemsChange).toHaveBeenCalledTimes(1);
+    const items = onItemsChange.mock.calls[0][0];
+    expect(items.find((it: { name: string }) => it.name === "sauce").user_label).toBe("removed");
   });
 
   it("highlights a class when its legend chip is hovered", async () => {

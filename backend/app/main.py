@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health, history, models, predict
+from app.api import foods, health, history, models, predict
 from app.core.config import get_settings
 from app.ml.registry import ModelRegistry
 from app.nutrition.calories import get_food_db
@@ -37,7 +37,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for module in (health, models, predict, history):
+    for module in (health, models, predict, history, foods):
         app.include_router(module.router, prefix="/api")
     return app
 

@@ -8,9 +8,9 @@ import { ErrorNotice, Spinner } from "../components/Spinner";
 import { UploadDropzone } from "../components/UploadDropzone";
 import { useHistory } from "../hooks/useHistory";
 import { useImageFile } from "../hooks/useImageFile";
-import { toHistoryEntry, toView } from "../lib/analysis";
+import { toHistoryEntry, toView, withItems } from "../lib/analysis";
 import { parsePlateCm } from "../lib/format";
-import type { AnalysisView, ModelKey } from "../types/api";
+import type { AnalysisView, FoodItem, ModelKey } from "../types/api";
 
 export function AnalyzePage() {
   const { file, previewUrl, setFile } = useImageFile();
@@ -24,6 +24,9 @@ export function AnalyzePage() {
   const [runId, setRunId] = useState(0); // remounts ResultsView so its UI state resets
   const [searchParams, setSearchParams] = useSearchParams();
   const history = useHistory();
+  // History entry of the result on screen, and label edits made before it was saved.
+  const savedEntryId = useRef<string | null>(null);
+  const pendingItems = useRef<FoodItem[] | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const plateId = useId();
@@ -57,6 +60,13 @@ export function AnalyzePage() {
     return () => ctrl.abort();
   }, []);
 
+  /** Keep History in sync when the user corrects labels. */
+  function saveCorrections(items: FoodItem[]) {
+    pendingItems.current = items;
+    const id = view ? savedEntryId.current : entryId;
+    if (id) history.update(id, (entry) => withItems(entry, items));
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!file || !previewUrl) {
@@ -82,8 +92,14 @@ export function AnalyzePage() {
       requestAnimationFrame(() =>
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
       );
+      savedEntryId.current = null;
+      pendingItems.current = null;
       toHistoryEntry(next)
-        .then(history.add)
+        .then((entry) => {
+          const items = pendingItems.current; // edits made while the entry was being saved
+          history.add(items ? withItems(entry, items) : entry);
+          savedEntryId.current = entry.id;
+        })
         .catch(() => undefined); // history is best-effort
     } catch (err) {
       if (!ctrl.signal.aborted) setError(friendlyError(err));
@@ -182,7 +198,13 @@ export function AnalyzePage() {
       </form>
 
       <div ref={resultsRef} className="scroll-mt-24">
-        {shownView && <ResultsView key={`${entryId ?? "new"}-${runId}`} view={shownView} />}
+        {shownView && (
+          <ResultsView
+            key={`${entryId ?? "new"}-${runId}`}
+            view={shownView}
+            onItemsChange={saveCorrections}
+          />
+        )}
       </div>
     </div>
   );

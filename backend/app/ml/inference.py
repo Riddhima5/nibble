@@ -32,10 +32,20 @@ IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
 class Segmenter(Protocol):
-    def predict(
-        self, image_rgb: np.ndarray, plate: PlateDetection
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """Return (labels HxW int, per-pixel confidence HxW float) at input resolution."""
+    def predict(self, image_rgb: np.ndarray, plate: PlateDetection) -> tuple:
+        """Return (labels HxW int, per-pixel confidence HxW float) at input resolution.
+
+        Trained models also return a third element: class probabilities (C x h x w) at model
+        resolution, used to suggest alternative labels for each detected item.
+        """
+
+
+# Alternative labels: classes whose average probability over an item's pixels is at least
+# this high are offered as "did you mean ...?" choices.
+MIN_ALTERNATIVE_PROB = 0.03
+MAX_ALTERNATIVES = 3
+# An item is "ambiguous" when its best alternative is nearly as likely as the chosen label.
+AMBIGUOUS_RATIO = 0.6
 
 
 class InvalidImageError(ValueError):
@@ -80,7 +90,7 @@ class TorchSegmenter:
 
     def predict(
         self, image_rgb: np.ndarray, plate: PlateDetection
-    ) -> tuple[np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         h, w = image_rgb.shape[:2]
         resized = cv2.resize(
             image_rgb, (self.input_size, self.input_size), interpolation=cv2.INTER_AREA
@@ -106,8 +116,13 @@ class TorchSegmenter:
             best_val, best_idx = sub_logits.max(dim=0)
             labels = present[best_idx]
             conf = torch.exp(best_val - up_lse).clamp(0, 1)
+            probs = torch.softmax(logits[0], dim=0)  # C x input_size x input_size
 
-        return labels.cpu().numpy().astype(np.int32), conf.cpu().numpy().astype(np.float32)
+        return (
+            labels.cpu().numpy().astype(np.int32),
+            conf.cpu().numpy().astype(np.float32),
+            probs.cpu().numpy().astype(np.float32),
+        )
 
 
 # --------------------------------------------------------------------------- rendering
@@ -137,6 +152,61 @@ def render_overlay(image_rgb: np.ndarray, mask_rgba: np.ndarray, alpha: float) -
 # --------------------------------------------------------------------------- pipeline
 
 
+def _alternatives(
+    labels: np.ndarray,
+    probs: np.ndarray | None,
+    class_id: int,
+    pixel_count: int,
+    px_per_cm: float,
+    total_factor: float,
+    db: FoodDB,
+) -> tuple[float, list[dict]]:
+    """The item's own average probability, plus the next most likely foods for its pixels.
+
+    Each alternative carries its own grams/kcal, because portion rules (thickness, density,
+    serving size, caps) differ per food.
+    """
+    if probs is None:
+        return 0.0, []
+    h, w = labels.shape
+    ph, pw = probs.shape[1:]
+    ys, xs = np.nonzero(labels == class_id)
+    if len(ys) > 20_000:  # a sample is plenty for an average
+        pick = np.random.default_rng(0).choice(len(ys), 20_000, replace=False)
+        ys, xs = ys[pick], xs[pick]
+    ly = np.minimum((ys * ph / h).astype(int), ph - 1)
+    lx = np.minimum((xs * pw / w).astype(int), pw - 1)
+    avg = probs[:, ly, lx].mean(axis=1)
+    order = np.argsort(avg)[::-1]
+    alternatives = []
+    for alt in order:
+        alt = int(alt)
+        if alt in (0, class_id) or alt >= db.size:
+            continue
+        if avg[alt] < MIN_ALTERNATIVE_PROB or len(alternatives) >= MAX_ALTERNATIVES:
+            break
+        food = db.get(alt)
+        est = estimate_item(pixel_count, px_per_cm, food)
+        alternatives.append(
+            {
+                "class_id": alt,
+                "name": food.name,
+                "category": food.category,
+                "probability": round(float(avg[alt]), 3),
+                "est_grams": int(round(est.est_grams * total_factor)),
+                "kcal_per_100g": food.kcal_per_100g,
+                "est_kcal": (
+                    int(est.est_kcal * total_factor)
+                    if total_factor < 1
+                    else int(round(est.est_kcal))
+                ),
+                "portion_basis": est.basis,
+                "capped": est.capped or total_factor < 1,
+            }
+        )
+    return float(avg[class_id]) if class_id < len(avg) else 0.0, alternatives
+
+
 def analyze_image(
     image: DecodedImage,
     segmenter: Segmenter,
@@ -156,7 +226,9 @@ def analyze_image(
     plate = plate if plate is not None else detect_plate(rgb)
 
     start = time.perf_counter()
-    labels, conf = segmenter.predict(rgb, plate)
+    output = segmenter.predict(rgb, plate)
+    labels, conf = output[0], output[1]
+    probs = output[2] if len(output) > 2 else None  # demo segmenter has no probabilities
     inference_ms = (time.perf_counter() - start) * 1000.0
 
     # Drop tiny classes (noise) back to background.
@@ -184,6 +256,12 @@ def analyze_image(
 
     items = []
     for cid, n, food, est in estimates:
+        label_prob, alternatives = _alternatives(
+            labels, probs, cid, n, scale.px_per_cm, total_factor, db
+        )
+        ambiguous = bool(alternatives) and alternatives[0]["probability"] >= (
+            AMBIGUOUS_RATIO * label_prob
+        )
         items.append(
             {
                 "class_id": cid,
@@ -203,6 +281,9 @@ def analyze_image(
                 "confidence": round(float(conf[labels == cid].mean()), 3),
                 "portion_basis": est.basis,
                 "capped": est.capped or total_factor < 1,
+                "label_probability": round(label_prob, 3),
+                "ambiguous": ambiguous,
+                "alternatives": alternatives,
             }
         )
     items.sort(key=lambda it: it["est_kcal"], reverse=True)
@@ -211,6 +292,11 @@ def analyze_image(
     overlay = render_overlay(rgb, mask_rgba, overlay_alpha)
 
     assumptions = [scale.assumption, *base_assumptions()]
+    if any(it["ambiguous"] for it in items):
+        assumptions.append(
+            "Some labels were a close call between similar foods (marked 'check label'); "
+            "you can pick the right food in the results table."
+        )
     servings = [(food, est) for _, _, food, est in estimates if est.basis == "serving"]
     if servings:
         listed = ", ".join(f"{food.name} ({food.serving_g:g} ml)" for food, _ in servings)

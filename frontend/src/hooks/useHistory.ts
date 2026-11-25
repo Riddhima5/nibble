@@ -74,5 +74,12 @@ export function useHistory() {
 
   const get = useCallback((id: string) => readHistory().find((e) => e.id === id), []);
 
-  return { entries, add, remove, clear, get };
+  /** Replace one entry (e.g. after the user corrected labels). No-op if it is gone. */
+  const update = useCallback((id: string, change: (entry: HistoryEntry) => HistoryEntry) => {
+    const list = readHistory();
+    if (!list.some((e) => e.id === id)) return;
+    publish(writeHistory(list.map((e) => (e.id === id ? change(e) : e))));
+  }, []);
+
+  return { entries, add, remove, clear, get, update };
 }

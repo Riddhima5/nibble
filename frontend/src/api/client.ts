@@ -1,5 +1,6 @@
 import type {
   CompareResponse,
+  FoodInfo,
   HealthResponse,
   ModelKey,
   ModelsResponse,
@@ -83,4 +84,20 @@ export function compare(file: File | Blob, plateDiameterCm?: number, signal?: Ab
   form.append("file", file, file instanceof File ? file.name : "photo.jpg");
   if (plateDiameterCm) form.append("plate_diameter_cm", String(plateDiameterCm));
   return request<CompareResponse>("/api/compare", { method: "POST", body: form, signal });
+}
+
+let foodsPromise: Promise<FoodInfo[]> | null = null;
+
+/** Forget the cached food table (used by tests). */
+export function clearFoodsCache() {
+  foodsPromise = null;
+}
+
+/** The nutrition table, fetched once per page load. */
+export function getFoods(): Promise<FoodInfo[]> {
+  foodsPromise ??= request<FoodInfo[]>("/api/foods").catch((err) => {
+    foodsPromise = null; // allow a retry later
+    throw err;
+  });
+  return foodsPromise;
 }

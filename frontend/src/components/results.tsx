@@ -1,7 +1,21 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { capitalize, fmtInt, fmtPct } from "../lib/format";
-import { isUncertain, plateShares, UNCERTAIN_BELOW } from "../lib/uncertainty";
-import type { FoodItem } from "../types/api";
+import {
+  choiceValue,
+  itemKey,
+  modelPrediction,
+  parseChoice,
+  suggestions,
+  type LabelChoice,
+} from "../lib/labels";
+import {
+  isAmbiguous,
+  isRemoved,
+  isUncertain,
+  plateShares,
+  UNCERTAIN_BELOW,
+} from "../lib/uncertainty";
+import type { FoodInfo, FoodItem } from "../types/api";
 
 type Highlight = { highlight: string | null; onHighlight: (color: string | null) => void };
 
@@ -65,14 +79,43 @@ export function Swatch({ color, muted = false }: { color: string; muted?: boolea
   );
 }
 
-export function UncertainTag() {
+function Tag({ children, title }: { children: ReactNode; title?: string }) {
   return (
     <span
       className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700 dark:bg-stone-700 dark:text-stone-200"
-      title={`Model confidence below ${UNCERTAIN_BELOW * 100}%`}
+      title={title}
     >
-      uncertain
+      {children}
     </span>
+  );
+}
+
+export function UncertainTag() {
+  return <Tag title={`Model confidence below ${UNCERTAIN_BELOW * 100}%`}>uncertain</Tag>;
+}
+
+function CheckLabelTag() {
+  return (
+    <span
+      className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-900/60 dark:text-amber-100"
+      title="The model was torn between similar foods. Pick the right one from the list."
+    >
+      check label
+    </span>
+  );
+}
+
+/** Small tags explaining the state of one item. */
+function ItemTags({ item }: { item: FoodItem }) {
+  if (isRemoved(item)) return <Tag>not food</Tag>;
+  if (item.user_label === "corrected") {
+    return <Tag title="You changed this label">changed from {modelPrediction(item).name}</Tag>;
+  }
+  return (
+    <>
+      {isUncertain(item) && <UncertainTag />}
+      {isAmbiguous(item) && <CheckLabelTag />}
+    </>
   );
 }
 
@@ -80,9 +123,9 @@ export function Legend({ items, highlight, onHighlight }: { items: FoodItem[] } 
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Detected foods (hover or focus to highlight)">
       {items.map((it) => {
-        const unsure = isUncertain(it);
+        const muted = isUncertain(it) || isRemoved(it);
         return (
-          <li key={it.class_id}>
+          <li key={itemKey(it)}>
             <button
               type="button"
               onMouseEnter={() => onHighlight(it.color)}
@@ -93,14 +136,15 @@ export function Legend({ items, highlight, onHighlight }: { items: FoodItem[] } 
               className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
                 highlight === it.color
                   ? "border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900"
-                  : unsure
+                  : muted
                     ? "border-dashed border-stone-300 bg-white text-stone-500 hover:border-stone-400 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-400"
                     : "border-stone-200 bg-white hover:border-stone-400 dark:border-stone-700 dark:bg-stone-900"
               }`}
             >
-              <Swatch color={it.color} muted={unsure} />
-              {capitalize(it.name)}
-              {unsure && <span className="sr-only"> (uncertain)</span>}
+              <Swatch color={it.color} muted={muted} />
+              <span className={isRemoved(it) ? "line-through" : ""}>{capitalize(it.name)}</span>
+              {isUncertain(it) && <span className="sr-only"> (uncertain)</span>}
+              {isRemoved(it) && <span className="sr-only"> (not food)</span>}
             </button>
           </li>
         );
@@ -109,16 +153,69 @@ export function Legend({ items, highlight, onHighlight }: { items: FoodItem[] } 
   );
 }
 
+interface LabelSelectProps {
+  item: FoodItem;
+  foods: FoodInfo[];
+  onRelabel: (key: number, choice: LabelChoice) => void;
+}
+
+/** The food name as a dropdown: model suggestions, every other food, or "not food". */
+function LabelSelect({ item, foods, onRelabel }: LabelSelectProps) {
+  const suggested = suggestions(item);
+  const suggestedIds = new Set(suggested.map((s) => s.class_id));
+  const others = foods.filter((f) => !suggestedIds.has(f.class_id));
+  return (
+    <select
+      aria-label={`Food label (model said ${modelPrediction(item).name})`}
+      value={choiceValue(item)}
+      onChange={(e) => onRelabel(itemKey(item), parseChoice(e.target.value))}
+      className="max-w-[12rem] cursor-pointer truncate rounded-lg border border-stone-200 bg-white py-1 pl-2 pr-7 font-medium hover:border-stone-400 focus:border-saffron-500 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-stone-500"
+    >
+      <optgroup label="Model's suggestions">
+        {suggested.map((s) => (
+          <option key={s.class_id} value={s.class_id}>
+            {capitalize(s.name)}
+            {s.p ? ` (${fmtPct(s.p)})` : ""}
+          </option>
+        ))}
+      </optgroup>
+      {others.length > 0 && (
+        <optgroup label="Other foods">
+          {others.map((f) => (
+            <option key={f.class_id} value={f.class_id}>
+              {capitalize(f.name)}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label="Not food">
+        <option value="remove">Not food (remove)</option>
+      </optgroup>
+    </select>
+  );
+}
+
 interface ItemsTableProps extends Highlight {
   items: FoodItem[];
   includeUncertain: boolean;
+  /** Full food list for "Other foods"; without it only the model's suggestions are offered. */
+  foods?: FoodInfo[];
+  /** Enables label editing. */
+  onRelabel?: (key: number, choice: LabelChoice) => void;
 }
 
-export function ItemsTable({ items, includeUncertain, highlight, onHighlight }: ItemsTableProps) {
+export function ItemsTable({
+  items,
+  includeUncertain,
+  foods = [],
+  onRelabel,
+  highlight,
+  onHighlight,
+}: ItemsTableProps) {
   const shares = plateShares(items);
   return (
     <div className="-mx-2 overflow-x-auto">
-      <table className="w-full min-w-[30rem] text-left text-sm">
+      <table className="w-full min-w-[32rem] text-left text-sm">
         <caption className="sr-only">Estimated portion and calories per detected food</caption>
         <thead>
           <tr className="muted border-b border-stone-200 dark:border-stone-700">
@@ -144,34 +241,46 @@ export function ItemsTable({ items, includeUncertain, highlight, onHighlight }: 
         <tbody>
           {items.map((it) => {
             const unsure = isUncertain(it);
-            const excluded = unsure && !includeUncertain;
+            const removed = isRemoved(it);
+            const excluded = removed || (unsure && !includeUncertain);
             return (
               <tr
-                key={it.class_id}
+                key={itemKey(it)}
                 onMouseEnter={() => onHighlight(it.color)}
                 onMouseLeave={() => onHighlight(null)}
                 data-uncertain={unsure || undefined}
+                data-removed={removed || undefined}
                 className={`border-b border-stone-100 last:border-0 dark:border-stone-800 ${
                   highlight === it.color ? "bg-saffron-50 dark:bg-saffron-950/40" : ""
-                } ${unsure ? "text-stone-500 dark:text-stone-400" : ""}`}
+                } ${unsure || removed ? "text-stone-500 dark:text-stone-400" : ""}`}
               >
                 <th scope="row" className="px-2 py-2.5 font-medium">
                   <span className="flex flex-wrap items-center gap-2">
-                    <Swatch color={it.color} muted={unsure} />
-                    {capitalize(it.name)}
-                    {unsure && <UncertainTag />}
+                    <Swatch color={it.color} muted={unsure || removed} />
+                    {onRelabel ? (
+                      <LabelSelect item={it} foods={foods} onRelabel={onRelabel} />
+                    ) : (
+                      capitalize(it.name)
+                    )}
+                    <ItemTags item={it} />
                   </span>
                 </th>
                 <td className="px-2 py-2.5 text-right tabular-nums">
-                  {fmtPct(shares.get(it.class_id) ?? 0)}
+                  {removed ? "—" : fmtPct(shares.get(itemKey(it)) ?? 0)}
                 </td>
                 <td className="px-2 py-2.5 text-right tabular-nums">
-                  ~{fmtInt(it.est_grams)} g
-                  {it.portion_basis === "serving" && (
-                    <span className="muted block text-xs">1 serving</span>
-                  )}
-                  {it.capped && it.portion_basis !== "serving" && (
-                    <span className="muted block text-xs">capped</span>
+                  {removed ? (
+                    "—"
+                  ) : (
+                    <>
+                      ~{fmtInt(it.est_grams)} g
+                      {it.portion_basis === "serving" && (
+                        <span className="muted block text-xs">1 serving</span>
+                      )}
+                      {it.capped && it.portion_basis !== "serving" && (
+                        <span className="muted block text-xs">capped</span>
+                      )}
+                    </>
                   )}
                 </td>
                 <td
@@ -183,7 +292,13 @@ export function ItemsTable({ items, includeUncertain, highlight, onHighlight }: 
                   {fmtInt(it.est_kcal)}
                   {excluded && <span className="sr-only"> (not counted)</span>}
                 </td>
-                <td className="px-2 py-2.5 text-right tabular-nums">{fmtPct(it.confidence)}</td>
+                <td className="px-2 py-2.5 text-right tabular-nums">
+                  {it.user_label ? (
+                    <span className="muted text-xs">set by you</span>
+                  ) : (
+                    fmtPct(it.confidence)
+                  )}
+                </td>
               </tr>
             );
           })}
@@ -223,6 +338,10 @@ export function Assumptions({ items }: { items: string[] }) {
         <li>
           Items the model is less than {UNCERTAIN_BELOW * 100}% confident about are marked
           "uncertain" and left out of the total unless you include them.
+        </li>
+        <li>
+          The model can mix up similar foods. Use the food dropdown in the table to correct a label
+          or mark something as not food; grams and calories update to match.
         </li>
       </ol>
       <p className="muted mt-4 text-xs">

@@ -117,8 +117,10 @@ def test_torch_segmenter_outputs_full_resolution():
     torch.manual_seed(0)
     seg = TorchSegmenter(build_model("unet", 5, unet_base_channels=4), 64, torch.device("cpu"))
     img = np.random.randint(0, 255, (90, 130, 3), dtype=np.uint8)
-    labels, conf = seg.predict(img, PlateDetection(False))
+    labels, conf, probs = seg.predict(img, PlateDetection(False))
     assert labels.shape == conf.shape == (90, 130)
+    assert probs.shape == (5, 64, 64)  # class probabilities at model resolution
+    assert np.allclose(probs.sum(axis=0), 1.0, atol=1e-4)
     assert labels.min() >= 0 and labels.max() < 5
     assert ((conf > 0) & (conf <= 1.0 + 1e-6)).all()
 

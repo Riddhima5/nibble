@@ -1,5 +1,5 @@
 import type { HistoryEntry } from "../hooks/useHistory";
-import type { AnalysisView, PredictResponse } from "../types/api";
+import type { AnalysisView, FoodItem, PredictResponse } from "../types/api";
 import { base64Png, downscale } from "./image";
 import { summarize } from "./uncertainty";
 
@@ -37,5 +37,14 @@ export async function toHistoryEntry(view: AnalysisView): Promise<HistoryEntry> 
     imageSrc,
     maskSrc,
     result: view.result,
+  };
+}
+
+/** A history entry with the user's corrected items (and the matching total). */
+export function withItems(entry: HistoryEntry, items: FoodItem[]): HistoryEntry {
+  return {
+    ...entry,
+    totalKcal: summarize(items).total,
+    result: { ...entry.result, items },
   };
 }

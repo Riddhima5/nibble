@@ -1,6 +1,8 @@
-import { lazy, Suspense, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { getFoods } from "../api/client";
+import { itemKey, relabel, type LabelChoice } from "../lib/labels";
 import { summarize } from "../lib/uncertainty";
-import { MODEL_LABELS, type AnalysisView } from "../types/api";
+import { MODEL_LABELS, type AnalysisView, type FoodInfo, type FoodItem } from "../types/api";
 import { DemoBanner } from "./DemoBanner";
 import { MaskCanvas } from "./MaskCanvas";
 import { Assumptions, CoverageNote, ItemsTable, Legend, TotalCard } from "./results";
@@ -22,13 +24,38 @@ export function NoFoodFound() {
   );
 }
 
-export function ResultsView({ view }: { view: AnalysisView }) {
+interface ResultsViewProps {
+  view: AnalysisView;
+  /** Called with the edited item list whenever the user changes a label. */
+  onItemsChange?: (items: FoodItem[]) => void;
+}
+
+export function ResultsView({ view, onItemsChange }: ResultsViewProps) {
   const { result, imageSrc, maskSrc } = view;
   const [opacity, setOpacity] = useState(0.55);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [includeUncertain, setIncludeUncertain] = useState(false);
   const sliderId = useId();
-  const items = result.items;
+  const [items, setItems] = useState<FoodItem[]>(result.items);
+  const [foods, setFoods] = useState<FoodInfo[]>([]);
+
+  // The full food list for "Other foods"; without it, only the model's suggestions are shown.
+  useEffect(() => {
+    let alive = true;
+    getFoods()
+      .then((list) => alive && setFoods(list))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  function handleRelabel(key: number, choice: LabelChoice) {
+    const next = items.map((it) => (itemKey(it) === key ? relabel(it, choice, foods) : it));
+    setItems(next);
+    onItemsChange?.(next);
+  }
+
   const itemNames = items.map((i) => i.name).join(", ");
   const summary = summarize(items, includeUncertain);
 
@@ -119,10 +146,15 @@ export function ResultsView({ view }: { view: AnalysisView }) {
             </div>
           </div>
           <div className="card">
-            <h3 className="mb-3 font-semibold">Item by item</h3>
+            <h3 className="font-semibold">Item by item</h3>
+            <p className="muted mb-3 text-sm">
+              Wrong food? Pick the right one from the list, or choose "Not food" to remove it.
+            </p>
             <ItemsTable
               items={items}
               includeUncertain={includeUncertain}
+              foods={foods}
+              onRelabel={handleRelabel}
               highlight={highlight}
               onHighlight={setHighlight}
             />

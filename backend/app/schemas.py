@@ -7,6 +7,33 @@ from pydantic import BaseModel, Field
 ModelKey = Literal["unet", "attention_unet", "deeplabv3plus"]
 
 
+class FoodInfo(BaseModel):
+    """One row of the nutrition table (used by the UI to re-estimate a corrected label)."""
+
+    class_id: int
+    name: str
+    category: str
+    kcal_per_100g: float
+    avg_thickness_cm: float
+    density_g_per_cm3: float
+    serving_g: float | None = None
+    max_grams: float
+
+
+class AlternativeLabel(BaseModel):
+    """Another food the model considered for the same pixels."""
+
+    class_id: int
+    name: str
+    category: str
+    probability: float
+    est_grams: int
+    kcal_per_100g: float
+    est_kcal: int
+    portion_basis: Literal["area", "serving"] = "area"
+    capped: bool = False
+
+
 class FoodItem(BaseModel):
     class_id: int
     name: str
@@ -20,6 +47,9 @@ class FoodItem(BaseModel):
     confidence: float
     portion_basis: Literal["area", "serving"] = "area"
     capped: bool = False
+    label_probability: float = 0.0  # average probability of this label over its pixels
+    ambiguous: bool = False  # best alternative is nearly as likely as this label
+    alternatives: list[AlternativeLabel] = []
 
 
 class PredictResponse(BaseModel):
