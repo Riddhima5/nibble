@@ -7,6 +7,7 @@ import { ModelSelector } from "../components/ModelSelector";
 import { ResultsView } from "../components/ResultsView";
 import { ErrorNotice, Spinner } from "../components/Spinner";
 import { UploadDropzone } from "../components/UploadDropzone";
+import { useHealth } from "../hooks/useHealth";
 import { useHistory } from "../hooks/useHistory";
 import { useImageFile } from "../hooks/useImageFile";
 import { toHistoryEntry, toView, withItems } from "../lib/analysis";
@@ -57,6 +58,8 @@ export function AnalyzePage() {
   useEffect(() => preloadDemoImages(), []);
 
   // Default to the trained model with the best test mIoU, unless the user already chose one.
+  // Re-runs once the server comes up, in case the page was opened while it was starting.
+  const serverUp = useHealth().health !== null;
   useEffect(() => {
     const ctrl = new AbortController();
     getModels(ctrl.signal)
@@ -68,7 +71,7 @@ export function AnalyzePage() {
       })
       .catch(() => undefined); // keep the built-in default if the server can't be reached
     return () => ctrl.abort();
-  }, []);
+  }, [serverUp]);
 
   /** Keep History in sync when the user corrects labels. */
   function saveCorrections(items: FoodItem[]) {

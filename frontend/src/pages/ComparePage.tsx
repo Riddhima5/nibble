@@ -6,6 +6,7 @@ import { MaskCanvas } from "../components/MaskCanvas";
 import { MetricsPanel } from "../components/MetricsPanel";
 import { ErrorNotice, Spinner } from "../components/Spinner";
 import { UploadDropzone } from "../components/UploadDropzone";
+import { useHealth } from "../hooks/useHealth";
 import { useImageFile } from "../hooks/useImageFile";
 import { toView } from "../lib/analysis";
 import { fetchDemoFile, preloadDemoImages, SAMPLE_BADGE, type DemoSample } from "../lib/demo";
@@ -97,6 +98,12 @@ export function ComparePage() {
       .then(setModels)
       .catch(() => undefined); // the server notice in the layout covers outages
   }, []);
+
+  // Load the metrics again once the server is up (the page may open while it is starting).
+  const serverUp = useHealth().health !== null;
+  useEffect(() => {
+    if (serverUp) loadModels();
+  }, [serverUp, loadModels]);
 
   useEffect(() => {
     const ctrl = new AbortController();

@@ -28,11 +28,17 @@ export function ServerNotice() {
   if (unreachable) {
     return (
       <div
-        role="alert"
-        className="rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-red-900 dark:border-red-800 dark:bg-red-950/60 dark:text-red-100"
+        role="status"
+        className="flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100"
       >
-        <strong className="font-semibold">Can't reach the Nibble server.</strong> Start the backend
-        (see the README) and refresh this page.
+        <span
+          aria-hidden="true"
+          className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-amber-500"
+        />
+        <span>
+          <strong className="font-semibold">Connecting to the Nibble server…</strong> It can take up
+          to a minute to start. If this doesn't go away, run <code>start.bat</code>.
+        </span>
       </div>
     );
   }
