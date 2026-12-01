@@ -13,12 +13,6 @@ FoodSeg103: a baseline **U-Net**, an **Attention U-Net** with a pretrained encod
 Built as a solo mini project for **CSET 455 Agile Software Development Lab, Bennett
 University**.
 
-## Screenshots
-
-| Analyze | Results | Compare |
-| --- | --- | --- |
-| _add `docs/screenshots/analyze.png`_ | _add `docs/screenshots/results.png`_ | _add `docs/screenshots/compare.png`_ |
-
 ## Features
 
 - 📸 Drag and drop, file picker, or **phone camera** capture
