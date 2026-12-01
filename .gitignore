@@ -28,3 +28,7 @@ coverage/
 .DS_Store
 Thumbs.db
 backend/demo_candidates/
+
+# Databases
+*.db
+*.sqlite3
